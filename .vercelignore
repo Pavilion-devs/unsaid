@@ -3,9 +3,9 @@ fly.toml
 plan.md
 JUDGE.md
 README.md
-docs/
-scripts/
-seed-docs/
-sprite-agent/
-tests/
+/docs/
+/scripts/
+/seed-docs/
+/sprite-agent/
+/tests/
 .git/
