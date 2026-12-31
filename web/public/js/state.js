@@ -1,4 +1,8 @@
-// Shared client state across all 5 Unsaid screens.
+// Shared client state across all Unsaid screens.
+
+function makeOutingId() {
+  return `outing-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
 
 export const state = {
   mode: "live", // "live" | "replay"
@@ -8,6 +12,10 @@ export const state = {
   transportMode: "sprite-exec",
   sprites: [],
   scenarios: [],
+
+  // Current outing ID (locked permanently on every Sprite once sealed — "One plan, once"!)
+  outingId: makeOutingId(),
+  rerunLockProof: null,
 
   // Player seat & private Box vault
   selectedCharId: "sam",
@@ -53,6 +61,8 @@ export const state = {
 };
 
 export function resetRunForCharacter(charId) {
+  state.outingId = makeOutingId();
+  state.rerunLockProof = null;
   state.selectedCharId = charId;
   state.vaultData = null;
   state.planResult = null;

@@ -36,7 +36,7 @@ export function mount(root) {
         { class: "start-intro" },
         h("h1", { text: "Plan together without spilling anyone's secret" }),
         h("p", {
-          text: "We told normal AI agents to keep a secret in a group chat. They gave it away 10 times out of 10. Unsaid puts each friend's papers in their own Box account and Fly.io Sprite — only six bare limits leave.",
+          text: "In pre-build trials, normal AI agents in a group chat gave away a friend's secret 10 times out of 10. Unsaid puts each friend's papers in their own Box account and Fly.io Sprite — only six bare limits leave.",
         })
       )
     );
@@ -156,10 +156,10 @@ export function mount(root) {
         "div",
         { class: "dropzone" },
         h("span", { class: "dz-icon" }, icon("lock-simple", "duotone")),
-        h("div", { class: "dz-title", text: "Add a live secret to your Box vault" }),
+        h("div", { class: "dz-title", text: "Add an ephemeral secret for this session" }),
         h("div", {
           class: "dz-sub",
-          text: "Optional. Test arbitrary plain English or use the character's seeded Box files as-is.",
+          text: "Optional. Processed only in RAM inside this Sprite for your session — never saved to the shared demo Box vault.",
         }),
         h(
           "div",
@@ -199,7 +199,7 @@ export function mount(root) {
       const ta = h("textarea", {
         id: "start-note-ta",
         placeholder:
-          "Type any off-the-record personal constraint. It uploads directly to this character's Box vault and stays inside their Sprite.",
+          "Type any off-the-record personal constraint. Processed in RAM inside this Sprite for your session only — never stored permanently in Box.",
         onInput: (e) => {
           state.customNoteText = e.target.value;
         },
@@ -212,7 +212,7 @@ export function mount(root) {
           h(
             "div",
             { class: "field-row" },
-            h("label", { for: "start-note-ta", text: "Optional private note (uploads to Box)" }),
+            h("label", { for: "start-note-ta", text: "Optional session note (ephemeral in Sprite RAM)" }),
             h("button", {
               type: "button",
               class: "link-btn",

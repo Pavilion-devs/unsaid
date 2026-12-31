@@ -45,6 +45,7 @@ for (const ch of characters) {
     roleTag: ch.roleTag,
     spriteName: ch.spriteName,
     boxFolderName: ch.boxFolderName || "Unsaid-Private-Vault",
+    boxReceiptsFolderName: ch.boxReceiptsFolderName || "Unsaid-Audit-Receipts",
   };
   const tmpMeta = path.join("/tmp", `unsaid-meta-${ch.id}.json`);
   fs.writeFileSync(tmpMeta, JSON.stringify(meta, null, 2));

@@ -54,7 +54,7 @@ box(480, 30, 960, 200);
 title(480, 36, 960, "Private Vaults (3 Separate Box Accounts — Zero Shared Context)");
 box(500, 80, 293, 135, "Maya's Box -> unsaid-maya\n$1,140 dental invoice\n$94 checking balance alert\nname_prefix: unsaid-maya\n403 for Dev & Sam");
 box(813, 80, 293, 135, "Dev's Box -> unsaid-dev\nER holiday shift rota\n90-day sobriety check-in\nname_prefix: unsaid-dev\n403 for Maya & Sam");
-box(1127, 80, 293, 135, "Sam's Box -> unsaid-sam\nopen weekend notes +\nlive custom private note\nname_prefix: unsaid-sam\n403 for Maya & Dev");
+box(1127, 80, 293, 135, "Sam's Box -> unsaid-sam\nopen weekend notes +\nephemeral note (RAM only)\nname_prefix: unsaid-sam\n403 for Maya & Dev");
 arrow([[960, 230], [960, 285]]);
 txt(974, 247, "each Sprite reads ONLY its own Box account (0 secrets on Sprite disk)");
 
@@ -65,7 +65,7 @@ row(345, 140, [
   "1. Read: Box Connector\nGET /2.0/folders & files\nOAuth tokens stay in Fly\nDELETE blocked (403)\neven on your own vault",
   "2. Extract: Gemini\ngemini-2.5-flash via gateway\n6 typed fields only\n19 / 20 accurate in eval\nauto-retry on 503/429",
   "3. Gate: You confirm\nedit or approve ~120 B JSON\ncatches the 1-in-20 drop\npreview exact bytes\nbefore anything leaves",
-  "4. Seal: Pure code\nsanitizeConstraints()\ndrops name, text & reason\nlogs SHA-256 hash locally\nreturns anonymous tuple",
+  "4. Seal: Pure code\nsanitizeConstraints()\nsalted wirePacketId\n(unlinkable to receipts)\nlocks outingId on disk (409)",
 ]);
 box(60, 507, 660, 88, "Clean-slate Fly Checkpoints: each Sprite snapshots baseline state (sprite checkpoint)\nTwo live modes: real 3-Sprite HTTPS calls or clearly labelled recorded live replay", { dashed: true });
 box(740, 507, 680, 88, "hard gateway rules (live 403): unsaid-dev -> Maya's Box = HTTP 403\nunsaid-maya -> DELETE own Box file = HTTP 403 (endpoint not supported)", { dashed: true, color: RED });
@@ -82,10 +82,10 @@ title(40, 679, 1400, "Neutral Planner & Proof: shuffle, intersect in code, publi
 row(730, 140, [
   "5. Shuffle: Pure code\ncryptographic shuffle\nPacket #1, #2, #3\nno sender ID attached\nto any constraint tuple",
   "6. Intersect: Pure code\nmin(max_budget_usd) = $25\nunion(blocked_days) = Fri,Sat\nOR(alcohol_free) = true\nno model sees per-user data",
-  "7. Plan + Box Receipts\nGemini writes 1 natural plan\neach Sprite uploads\nunsaid-receipt-*.md back to\nits own Box vault",
-  "8. Game & Leak Lab\nplay deduction game (0% leak)\nthen run normal group-chat AI\non the exact same Box docs\n(95% leak, smoking guns)",
+  "7. Plan + Box Receipts\nGemini writes 1 natural plan\neach Sprite uploads receipt\ninto Unsaid-Audit-Receipts\n(salted digest, separate dir)",
+  "8. Game & Leak Lab\nplay deduction game (0% leak)\nthen run normal group-chat AI\non the exact same Box docs\n(60-95% leak, smoking guns)",
 ]);
-box(60, 892, 660, 88, "One plan, once: re-running without one friend leaks 83% of the time\neach session locks to one published plan; prior Bayesian hunches disclosed openly", { dashed: true });
+box(60, 892, 660, 88, "One plan, once (HTTP 409): outing ID locked on each Sprite's NVMe disk\nAll 3 days blocked -> refuses to force a fake plan (anonymous conflict)", { dashed: true });
 box(740, 892, 680, 88, "Stateless serverless reveal: hidden Box truths sealed in AES-256-GCM revealToken\nzero spoilers in browser DevTools, zero database required on Vercel", { dashed: true });
 box(1530, 730, 300, 140, "3 -> 4+ Sprites\nFree cap runs 3 Sprites\nadd 1 character to\nconfig/characters.json\nto scale to 4+ friends");
 arrow([[1530, 800], [1440, 800]], { dashed: true });
@@ -94,14 +94,14 @@ txt(1450, 813, "1-line\nscale", 15);
 // Outcome
 arrow([[740, 1000], [740, 1050]]);
 box(410, 1050, 660, 70, "isolate, confirm, merge, verify", { size: 32, sw: 2, color: INDIGO });
-box(40, 1042, 345, 88, "Empirical eval (10 trials)\nNormal AI leaked 10/10\nUnsaid: 4/10 (~3/10 luck)", { dashed: true });
-box(1095, 1042, 345, 88, "Live Compare (#/compare)\nNormal chat: 95% exposed\nUnsaid plan: 0% leak signal", { dashed: true });
+box(40, 1042, 345, 88, "Pre-build 4-friend eval\nNormal AI leaked 10/10\nUnsaid: 4/10 (~3/10 luck)", { dashed: true });
+box(1095, 1042, 345, 88, "Live Compare (#/compare)\nNormal chat: 60-95% leak\nUnsaid plan: 0-10% signal", { dashed: true });
 
 // Outputs
 arrow([[620, 1120], [260, 1205]]);
 arrow([[740, 1120], [740, 1205]]);
 arrow([[860, 1120], [1210, 1205]]);
-box(40, 1205, 430, 120, "Auditable Box Receipts\nuploaded via /upload/files/content\nlists files kept private,\nexact bytes shared + SHA-256");
+box(40, 1205, 430, 120, "Auditable Box Receipts\nUnsaid-Audit-Receipts/ folder\nlists files kept private,\nbytes + salted SHA-256");
 box(525, 1205, 430, 120, "Stateless API + Tests\nlib/unsaid-core.mjs + api/index.js\ndirect HTTPS via SPRITES_TOKEN\nnpm test offline suite");
 box(1010, 1205, 430, 120, "Dusk Lavender Web App\nStart, Workspace, Compare,\nBenchmark, How it works\nvanilla ES modules, no build step");
 box(1530, 1205, 300, 120, "Friends & families\nplan dinners and weekends\nwithout awkward money,\nshift, or health talks");

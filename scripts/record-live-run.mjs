@@ -43,12 +43,36 @@ for (const id of ["sam", "maya", "dev"]) {
   vaults[id] = await req("POST", "/api/vault/open", { characterId: id });
 }
 
-console.log("5. Capturing live /api/plan/run (3 Sprites + Box receipts + Gemini observer)...");
+console.log("5. Capturing live /api/plan/run (3 Sprites + Unsaid-Audit-Receipts + Gemini observer)...");
+const outingId = `outing-live-${Date.now()}`;
 const planRun = await req("POST", "/api/plan/run", {
+  outingId,
   playerCharacterId: "sam",
   confirmedConstraints: vaults.sam.draft,
   sourceFileNames: vaults.sam.sourceFiles.map((f) => f.name),
 });
+
+console.log("5b. Verifying one-plan-once HTTP 409 lock on duplicate outingId...");
+const rerunRes = await fetch(`${BASE}/api/plan/run`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    outingId,
+    playerCharacterId: "sam",
+    confirmedConstraints: vaults.sam.draft,
+    sourceFileNames: vaults.sam.sourceFiles.map((f) => f.name),
+  }),
+});
+const rerunBody = await rerunRes.json();
+if (rerunRes.status !== 409 || rerunBody.code !== "OUTING_ALREADY_SEALED") {
+  throw new Error(`Expected 409 OUTING_ALREADY_SEALED on duplicate outingId, got ${rerunRes.status}: ${JSON.stringify(rerunBody)}`);
+}
+const rerunLockProof = {
+  httpStatus: rerunRes.status,
+  code: rerunBody.code,
+  error: rerunBody.error,
+  outingId,
+};
 
 console.log("6. Capturing live /api/game/reveal...");
 const reveal = await req("POST", "/api/game/reveal", {
@@ -68,15 +92,33 @@ const snapshot = {
   status,
   crossReadProof,
   deleteGuardrailProof,
+  rerunLockProof,
   vaults,
   planRun,
   reveal,
   baseline,
 };
 
+const serialized = JSON.stringify(snapshot, null, 2);
+if (/Box\s*\([^)]+\)/i.test(serialized)) {
+  throw new Error("PRIVACY CHECK FAILED: Raw Box OAuth account owner name leaked into snapshot!");
+}
+for (const sp of status.sprites || []) {
+  const expected = `${sp.shortName}'s Box Vault`;
+  if (sp.boxConnectorName !== expected) {
+    throw new Error(`PRIVACY CHECK FAILED: Expected boxConnectorName "${expected}", got "${sp.boxConnectorName}"`);
+  }
+}
+const wireIds = new Set((planRun.wiretap?.anonymousPackets || []).map((p) => p.wirePacketId));
+for (const rc of planRun.receipts || []) {
+  if (rc.receiptDigest && wireIds.has(rc.receiptDigest)) {
+    throw new Error(`PRIVACY CHECK FAILED: Receipt digest ${rc.receiptDigest} matches a wirePacketId!`);
+  }
+}
+
 const outPath = path.join(ROOT, "web", "public", "recorded-run.json");
-fs.writeFileSync(outPath, JSON.stringify(snapshot, null, 2));
+fs.writeFileSync(outPath, serialized);
 console.log(`\n✓ Saved authentic recorded run to ${outPath} (${fs.statSync(outPath).size} bytes)`);
 console.log(`  Plan: ${planRun.plan?.title} | Unsaid observer leak: ${planRun.observerOnUnsaid?.overallLeakScore}%`);
 console.log(`  Baseline observer leak: ${baseline.observerOnBaseline?.overallLeakScore}%`);
-console.log(`  403 cross-read req: ${crossReadProof.gatewayRequestId} | 403 anti-delete req: ${deleteGuardrailProof.gatewayRequestId}`);
+console.log(`  403 cross-read req: ${crossReadProof.gatewayRequestId} | 403 anti-delete req: ${deleteGuardrailProof.gatewayRequestId} | 409 rerun lock: verified`);

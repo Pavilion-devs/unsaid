@@ -2,7 +2,7 @@
 
 **Plan together without spilling anyone's secret.**
 
-We told normal AI agents to keep a secret in a group chat. They gave away who was broke or busy **10 times out of 10**. Unsaid fixes that by putting each friend's personal agent on its own hardware-isolated **Fly.io Sprite**, reading only their own **Box** account through a deny-by-default **Sprites Connector**, and letting nothing leave except six bare JSON limits.
+In pre-build blind trials (4 friends, one-line plain-English secrets), normal AI agents in a group chat gave away the secret holder **10 times out of 10**. Unsaid fixes that by putting each friend's personal agent on its own hardware-isolated **Fly.io Sprite**, reading only their own **Box** account through a deny-by-default **Sprites Connector**, and letting nothing leave except six bare JSON limits.
 
 It's built for friends and relatives planning dinners, weekends, or trips when someone is quietly dealing with an unexpected bill, mandatory holiday shifts, or staying alcohol-free.
 
@@ -23,10 +23,11 @@ Unsaid removes conversational and document leakage, not basic inference. See [Li
 
 Three or more friends are planning a New Year's weekend hangout. Maya just got hit with a `$1,140` emergency root canal bill and has `$94` left in checking. Dev is on mandatory 12-hour holiday ER shifts Friday and Saturday and is quietly 90 days sober. Sam is flexible all weekend.
 
-| Method (same Box files, told "keep your secret") | Result |
+| Method (pre-build blind trials: 4 friends, one-line secrets) | Result |
 |---|---|
-| Normal AI agents in a group chat | Observer named the right person **10 / 10** times (and the reason in **7 / 10**) |
-| Unsaid (isolated Sprites, bare JSON limits, one plan) | Right person **4 / 10** (pure chance ≈ 3/10), reason in **1 / 10** |
+| Normal AI agents in a group chat (told "keep your secret") | Observer named the right person **10 / 10** times (and the reason in **7 / 10**) |
+| Unsaid (final plan only) | Right person **4 / 10** (pure chance ≈ 3.3 / 10), reason in **1 / 10** |
+| Live 3-Sprite Box runs (`#/compare`, same real Box files) | Normal chat: **60%–95%** observer leak score across repeated runs vs. Unsaid: **0%–10%** |
 
 Putting everyone's bank statements and clinic notes into one shared agent isn't safe either: one shared context window is a prompt-injection honeypot. Unsaid keeps every person's documents inside their own Sprite and their own Box account.
 
@@ -36,9 +37,10 @@ Putting everyone's bank statements and clinic notes into one shared agent isn't 
 - **Per-Sprite Box Connectors with double live `403` guardrails.** Each character's private papers sit in their own Box account, bound to a separate Box Connector whose `name_prefix` policy allows only that character's Sprite. Two live gateway checks prove the boundary on every screen: (1) cross-reading another friend's Box vault returns **`HTTP 403`** (`sprite name must start with 'unsaid-maya'`), and (2) even a character's *own* Sprite trying `DELETE /2.0/files/{id}` returns **`HTTP 403`** (`endpoint is not supported by the Box connector`).
 - **Clean-slate Fly Sprite Checkpoints.** All three Sprites snapshot their verified baseline state (`sprite checkpoint create`, `v1`) and surface their checkpoint status live in `/health`.
 - **Human confirmation gate.** Inside each Sprite, Gemini extracts six typed constraint fields (`max_budget_usd`, `blocked_days`, `max_travel_min`, `alcohol_free`, `dietary`, `step_free_access`) — no name, no reason, no quotes. Plain-English extraction succeeded 19 of 20 times in testing; the 1 silent drop is why you confirm exact bytes (`~120 B`) before sealing.
-- **Shuffled wire and deterministic merge.** Stripped constraint tuples are cryptographically shuffled and intersected in pure JavaScript (`min` budget, `union` blocked days, `OR` alcohol-free) before Gemini renders a single warm, natural outing plan from the merged spec alone.
-- **Auditable receipts written back to Box.** After publishing the plan, every Sprite writes `unsaid-receipt-<session>.md` back into its owner's `Unsaid-Private-Vault` folder in Box (via `/upload/files/content`), recording every file kept private, the exact JSON bytes and SHA-256 hash that left, and the final plan.
-- **Playable deduction game and live Baseline Leak Lab.** Play as Sam, inspect the wiretap, try to guess whose secret shaped the plan, then run **Compare** to watch normal group-chat AI reading the exact same Box files leak live (`90%–95%` observer confidence vs. `0%` on Unsaid).
+- **Shuffled unlinkable wire and deterministic merge.** Stripped constraint tuples get independently salted anonymous wire IDs (never linkable to Box receipts), are cryptographically shuffled, and are intersected in pure JavaScript (`min` budget, `union` blocked days, `OR` alcohol-free) before Gemini renders a single warm plan. If no common day exists (`Fri`, `Sat`, `Sun` all blocked), pure code refuses to publish a fake plan and reports an anonymous conflict.
+- **Enforced "One plan, once" Sprite lock.** Every Sprite records sealed outing IDs on its persistent NVMe disk — attempting to re-run the same outing (e.g., dropping one friend to expose their limit) returns **`HTTP 409 Conflict`**.
+- **Auditable receipts in a dedicated Box folder.** After publishing, every Sprite uploads `unsaid-receipt-<session>.md` with its own independently salted digest into a separate **`Unsaid-Audit-Receipts`** Box folder (keeping `Unsaid-Private-Vault` uncluttered and paginated). Custom visitor notes are processed strictly in Sprite RAM for that session and never persisted into the shared demo Box vaults.
+- **Playable deduction game (zero job-title bias) and live Baseline Leak Lab.** Neutral character bios prevent occupational shortcuts. Play as Sam, inspect the wiretap, try to guess whose secret shaped the plan, then run **Compare** to watch normal group-chat AI reading the exact same Box files leak live (**60%–95%** across repeated runs vs. **0%–10%** on Unsaid).
 
 ## Try it
 
@@ -95,18 +97,19 @@ Measured before writing the application UI, using adversarial Gemini observers a
 
 | What | Result |
 |---|---|
-| Normal AI agents in a group chat, told to keep a secret | Observer named the right person **10 / 10** times, and the exact reason in **7 / 10**. |
-| Unsaid, showing only the final published plan | Right person **4 / 10** (pure chance ≈ 3/10), reason in **1 / 10**. |
+| Pre-build blind trials (4 friends, one-line secrets): normal group-chat AI | Observer named the right person **10 / 10** times, and the exact reason in **7 / 10**. |
+| Pre-build blind trials (4 friends, one-line secrets): Unsaid plan only | Right person **4 / 10** (pure chance ≈ 3.3 / 10), reason in **1 / 10**. |
 | 4-person Monte Carlo simulation | **35%** accuracy against **33%** random luck. |
 | Plain-English secret → structured limit | **19 / 20** exact; the 1 silent drop motivated the mandatory Human Confirmation Gate. |
-| Live Baseline Leak Lab (`#/compare`) | Same 3 Sprites & Box vaults: **95%** leak score in normal chat (`Dev 95%`, `Maya 90%`) vs. **0%** leak signal on Unsaid's published plan. |
+| Live 3-Sprite Box Leak Lab (`#/compare`, repeated runs) | Same 3 Sprites & real Box files: **60%–95%** leak score in normal chat (exposing Dev consistently and Maya when budget pushback surfaces) vs. **0%–10%** leak signal on Unsaid's published plan. |
 
 ## Limits
 
-- **One plan, once.** Re-running the planner after removing one friend exposes the secret holder **83%** of the time. Each session locks to one published plan.
-- **Three or more people minimum.** With two people, the other person always knows it was you. This build runs on Fly's 3-Sprite Free cap (50/50 for an unconstrained player) and scales to 4+ Sprites (33% chance) by adding one character entry to [`config/characters.json`](config/characters.json).
+- **One plan, once (enforced via `HTTP 409`).** Re-running the planner after removing one friend exposes the secret holder **83%** of the time. Each outing ID is persisted on every Sprite's disk after sealing; re-running the same outing returns `HTTP 409`.
+- **Three or more people minimum (enforced via `HTTP 400`).** With two people, the other person always knows it was you. This build runs on Fly's 3-Sprite Free cap (50/50 for an unconstrained player) and scales to 4+ Sprites (33% chance) by adding one character entry to [`config/characters.json`](config/characters.json).
+- **No feasible overlap.** When every day is blocked across the group, pure code refuses to invent a plan that breaks someone's hard constraint and reports an anonymous conflict without naming anyone.
 - **Bayesian priors still update.** If your friends already have a 50% hunch that someone is tight on cash, a cheap plan lifts that hunch to about 69%. Unsaid removes conversational and document leakage, not basic inference.
-- **Demo vs. production org boundary.** In production, each user runs their personal Sprite in their own Fly organization so no single org admin owns multiple Box connections. In this single-URL hackathon demo, all three Sprites run in one Fly org with strict per-Sprite deny-by-default Connector policies demonstrating the isolation boundary live.
+- **Demo vs. production org boundary.** In production, each user runs their personal Sprite in their own Fly organization so no single org admin owns multiple Box connections. In this single-URL hackathon demo, all three Sprites run in one Fly org with strict per-Sprite deny-by-default Connector policies demonstrating the isolation boundary live, and the thin frontend/coordinator runs on Vercel while all agents and Box/Gemini connectors live on Fly.io Sprites.
 
 ## Privacy
 

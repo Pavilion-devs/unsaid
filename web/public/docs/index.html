@@ -51,7 +51,7 @@
     <main class="docs" id="docs" tabindex="-1">
       <div class="docs-head">
         <h1>Set up Unsaid and see how it works</h1>
-        <p>We told normal AI agents to keep a secret in a group chat. They gave it away 10 times out of 10. Unsaid puts each friend's private Box papers inside their own Fly.io Sprite, lets only six bare limits cross the wire, and leaves an auditable receipt back in Box.</p>
+        <p>In pre-build trials, normal AI agents in a group chat gave away a friend's secret 10 times out of 10. Unsaid puts each friend's private Box papers inside their own Fly.io Sprite, lets only six bare limits cross the wire with unlinkable salted IDs, enforces one plan per outing with HTTP 409, and leaves an auditable receipt in a dedicated Box folder.</p>
       </div>
       <nav class="toc" aria-labelledby="toc-title">
         <h2 id="toc-title">On this page</h2>
@@ -124,11 +124,11 @@ sprite checkpoint create -s unsaid-sam  --comment "unsaid-clean-baseline"</code>
 <li><strong>Read privately.</strong> Each Sprite lists and reads files inside its own <code>Unsaid-Private-Vault</code> folder via <code>http://sprite.internal/v1/gateway/box/&lt;id&gt;/2.0/...</code>. Box OAuth tokens never touch the Sprite.</li>
 <li><strong>Extract limits.</strong> Gemini (<code>gemini-2.5-flash</code> via Fly's Gemini Connector) turns messy bills, clinic notes, or shift rotas into strictly six typed JSON fields — zero reason text.</li>
 <li><strong>Human gate.</strong> You review and edit your exact ~120-byte JSON payload before anything leaves your Sprite, catching silent extraction misses.</li>
-<li><strong>Seal and strip.</strong> <code>sanitizeConstraints()</code> drops every key outside the six-field schema, strips character IDs and file text, and logs a SHA-256 hash inside the Sprite.</li>
+<li><strong>Seal and strip.</strong> <code>sanitizeConstraints()</code> drops every key outside the six-field schema, strips character IDs and file text, assigns a random-salted anonymous wire ID (unlinkable to Box receipts), and persists the <code>outingId</code> lock on Sprite NVMe disk so repeat runs return <code>HTTP 409</code>.</li>
 <li><strong>Shuffle in code.</strong> The Neutral Planner cryptographically shuffles packet order so Packet #1, #2, and #3 cannot be matched to speakers.</li>
-<li><strong>Intersect in pure code.</strong> Deterministic JavaScript computes <code>min(max_budget_usd)</code>, <code>union(blocked_days)</code>, <code>min(max_travel_min)</code>, and <code>OR(alcohol_free)</code> — no model ever sees per-user constraints.</li>
-<li><strong>Publish once and write Box receipts.</strong> Gemini renders one natural outing plan from the single merged spec, and every Sprite uploads <code>unsaid-receipt-&lt;session&gt;.md</code> back into its own Box vault via <code>/upload/files/content</code>.</li>
-<li><strong>Deduction game and leak lab.</strong> Try to guess whose secret shaped the plan (<code>0%</code> observer leak signal), then run the exact same three Sprites and Box docs in a normal group chat (<code>75%–95%</code> leak score with verbatim smoking guns).</li>
+<li><strong>Intersect in pure code.</strong> Deterministic JavaScript computes <code>min(max_budget_usd)</code>, <code>union(blocked_days)</code>, <code>min(max_travel_min)</code>, and <code>OR(alcohol_free)</code> — no model ever sees per-user constraints. If all three days are blocked, it refuses to force a broken plan and reports an anonymous conflict.</li>
+<li><strong>Publish once and write Box receipts.</strong> Gemini renders one natural outing plan from the single merged spec, and every Sprite uploads <code>unsaid-receipt-&lt;session&gt;.md</code> (with its own independent salted digest) into a separate <code>Unsaid-Audit-Receipts</code> Box folder via <code>/upload/files/content</code>.</li>
+<li><strong>Deduction game and leak lab.</strong> Try to guess whose secret shaped the plan (<code>0%–10%</code> observer leak signal, zero occupational hints), then run the exact same three Sprites and Box docs in a normal group chat (<code>60%–95%</code> leak score across repeated live runs).</li>
 </ol>
 </section>
 
@@ -166,11 +166,11 @@ DELETE http://sprite.internal/v1/gateway/box/fnFw3oz7J-fwH4HMZ0PCwA/2.0/files/26
 <h2>Check the numbers</h2>
 <p>Before building the UI, we stress-tested normal group-chat agents against Unsaid using adversarial Gemini observers and Monte Carlo simulations. See the interactive <a href="/#/benchmark">Benchmark screen</a> for charts.</p>
 <table class="doc-table"><thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead><tbody>
-<tr><th scope="row">Normal AI agents in a group chat, told to keep a secret</th><td>Observer named the right person <strong>10 / 10</strong> times (and the exact reason in <strong>7 / 10</strong>).</td></tr>
-<tr><th scope="row">Unsaid, showing only the final published plan</th><td>Right person <strong>4 / 10</strong> (pure luck ≈ 3/10), exact reason in <strong>1 / 10</strong>.</td></tr>
+<tr><th scope="row">Pre-build 4-friend blind trials (one-line secrets): normal chat</th><td>Observer named the right person <strong>10 / 10</strong> times (and the exact reason in <strong>7 / 10</strong>).</td></tr>
+<tr><th scope="row">Pre-build 4-friend blind trials (one-line secrets): Unsaid plan only</th><td>Right person <strong>4 / 10</strong> (pure luck ≈ 3.3/10), exact reason in <strong>1 / 10</strong>.</td></tr>
 <tr><th scope="row">4-person Monte Carlo simulation</th><td><strong>35%</strong> identification rate vs. <strong>33%</strong> random chance.</td></tr>
 <tr><th scope="row">Plain-English secret → typed limits</th><td><strong>19 / 20</strong> accurate — the 1 silent drop motivated the Human Confirmation Gate.</td></tr>
-<tr><th scope="row">Live Compare (same 3 Sprites &amp; Box docs)</th><td>Normal chat: <strong>75%–95%</strong> leak score vs. Unsaid: <strong>0%–10%</strong> leak signal.</td></tr>
+<tr><th scope="row">Live 3-Sprite Box runs (same real Box docs, repeated trials)</th><td>Normal chat: <strong>60%–95%</strong> leak score vs. Unsaid: <strong>0%–10%</strong> leak signal.</td></tr>
 </tbody></table>
 <div class="code"><pre tabindex="0"><code># Run the offline unit test suite (zero API keys required)
 npm test</code></pre></div>

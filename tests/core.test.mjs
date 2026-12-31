@@ -8,6 +8,7 @@ import {
   encryptRevealPayload,
   decryptRevealPayload,
   loadConfig,
+  handleApiRequest,
 } from "../lib/unsaid-core.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,7 @@ test("deterministic constraint intersection merges budgets, days, travel, alcoho
     },
   ]);
 
+  assert.equal(merged.feasible, true);
   assert.equal(merged.max_budget_usd, 25);
   assert.deepEqual(merged.available_days, ["Sun"]);
   assert.deepEqual(merged.blocked_days.sort(), ["Fri", "Sat"]);
@@ -51,14 +53,15 @@ test("deterministic constraint intersection merges budgets, days, travel, alcoho
   assert.equal(merged.conflictWarning, null);
 });
 
-test("deterministic intersection flags conflict cleanly when all 3 weekend days are blocked", () => {
+test("blocking all 3 days marks feasible=false and returns empty available_days (never forces Sunday)", () => {
   const merged = mergeConstraintsDeterministically([
     { max_budget_usd: 50, blocked_days: ["Fri", "Sat"] },
     { max_budget_usd: 40, blocked_days: ["Sun"] },
   ]);
+  assert.equal(merged.feasible, false);
+  assert.deepEqual(merged.available_days, []);
   assert.equal(merged.max_budget_usd, 40);
-  assert.ok(merged.conflictWarning);
-  assert.equal(merged.available_days.length, 1);
+  assert.ok(merged.conflictWarning && merged.conflictWarning.includes("No common day"));
 });
 
 test("deterministic intersection falls back to default budget when nobody specifies a cap", () => {
@@ -66,8 +69,17 @@ test("deterministic intersection falls back to default budget when nobody specif
     [{ max_budget_usd: null, blocked_days: [] }, { max_budget_usd: null, blocked_days: [] }],
     120
   );
+  assert.equal(merged.feasible, true);
   assert.equal(merged.max_budget_usd, 120);
   assert.deepEqual(merged.available_days, ["Fri", "Sat", "Sun"]);
+});
+
+test("API rejects fewer than 3 participants with HTTP 400", async () => {
+  const res = await handleApiRequest("POST", "/api/plan/run", {
+    participantIds: ["maya", "dev"],
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.payload.code, "MIN_PARTICIPANTS");
 });
 
 test("AES-256-GCM revealToken round-trips cleanly, hides secrets from plaintext, and rejects tampering", () => {
@@ -88,12 +100,11 @@ test("AES-256-GCM revealToken round-trips cleanly, hides secrets from plaintext,
   const decoded = decryptRevealPayload(token);
   assert.deepEqual(decoded, secretBundle);
 
-  // Flip a character in the ciphertext and verify GCM auth tag rejects it
   const tampered = token.slice(0, -4) + (token.endsWith("AAAA") ? "BBBB" : "AAAA");
   assert.throws(() => decryptRevealPayload(tampered));
 });
 
-test("characters.json defines 3 unique Sprites and 3 unique Box Connectors with zero raw API keys", () => {
+test("characters.json defines 3 unique Sprites, zero raw API keys, and zero occupational giveaways", () => {
   const cfg = loadConfig();
   assert.equal(cfg.activeCharacters.length, 3);
   const spriteNames = new Set(cfg.activeCharacters.map((c) => c.spriteName));
@@ -101,16 +112,48 @@ test("characters.json defines 3 unique Sprites and 3 unique Box Connectors with 
   assert.equal(spriteNames.size, 3);
   assert.equal(boxIds.size, 3);
 
+  for (const ch of cfg.activeCharacters) {
+    assert.ok(!/resident|doctor|hospital|designer|manager/i.test(ch.roleTag));
+    assert.ok(!/hospital|resident|shift|tab|money/i.test(ch.publicBio));
+  }
+
   const rawText = fs.readFileSync(path.join(ROOT, "config", "characters.json"), "utf8");
   assert.ok(!/AIza[0-9A-Za-z_-]{20,}/.test(rawText), "No Gemini key in config");
   assert.ok(!/fm2_[0-9A-Za-z_-]{20,}/.test(rawText), "No Fly token in config");
 });
 
-test("sprite-agent source enforces strict 6-key sanitizer and zero hardcoded credentials", () => {
+test("sprite-agent enforces salted unlinkable hashes, separate receipts folder, ephemeral notes, and 409 rerun lock", () => {
   const src = fs.readFileSync(path.join(ROOT, "sprite-agent", "server.mjs"), "utf8");
   assert.ok(src.includes("function sanitizeConstraints"));
+  assert.ok(src.includes("OUTING_ALREADY_SEALED"));
+  assert.ok(src.includes("wireSalt"));
+  assert.ok(src.includes("receiptSalt"));
+  assert.ok(src.includes("Unsaid-Audit-Receipts"));
+  assert.ok(src.includes("my-live-private-note.txt"));
   assert.ok(src.includes("/proof/cross-read"));
   assert.ok(src.includes("/proof/delete-guardrail"));
-  assert.ok(src.includes("http://sprite.internal/v1/gateway"));
   assert.ok(!/AIza[0-9A-Za-z_-]{20,}/.test(src));
+});
+
+test("recorded-run.json exposes zero raw Box OAuth owner labels and zero linkable packet/receipt hashes", () => {
+  const p = path.join(ROOT, "web", "public", "recorded-run.json");
+  if (!fs.existsSync(p)) return;
+  const raw = fs.readFileSync(p, "utf8");
+  assert.ok(!/Box\s*\([^)]+\)/i.test(raw), "Raw Box OAuth owner names must not appear in recorded-run.json");
+
+  const snap = JSON.parse(raw);
+  for (const sp of snap.status?.sprites || []) {
+    assert.equal(sp.boxConnectorName, `${sp.shortName}'s Box Vault`);
+  }
+  const wireIds = new Set(
+    (snap.planRun?.wiretap?.anonymousPackets || []).map((x) => x.wirePacketId || x.payloadHash)
+  );
+  for (const rc of snap.planRun?.receipts || []) {
+    assert.ok(!wireIds.has(rc.receiptDigest), "Receipt digest must never match wire packet ID");
+    assert.ok(!wireIds.has(rc.payloadHash), "No shared payloadHash between receipt and wire packet");
+    if (rc.characterId !== snap.planRun?.playerCharacterId) {
+      assert.equal(rc.receiptDigest, null, "Non-player receipt digest must stay sealed pre-reveal");
+      assert.equal(rc.preview, null, "Non-player receipt preview must stay sealed pre-reveal");
+    }
+  }
 });

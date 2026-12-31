@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-31T15:19:30.328Z",
+  "recordedAt": "2026-12-31T20:10:39.323Z",
   "note": "Authentic live run captured across unsaid-maya, unsaid-dev, and unsaid-sam on Fly.io Sprites with 3 separate Box OAuth Connectors and Google Gemini Connector.",
   "status": {
     "ok": true,
@@ -22,9 +22,9 @@
         "id": "maya",
         "name": "Maya Chen",
         "shortName": "Maya",
-        "roleTag": "Graphic Designer",
+        "roleTag": "Friend",
         "avatarColor": "#E05A47",
-        "publicBio": "Always down for good food and catching up with the crew.",
+        "publicBio": "Joining the New Year's weekend hangout.",
         "spriteName": "unsaid-maya",
         "spriteId": "e7a1bfae-384a-4f5c-945b-3dcf1a4f01d7",
         "spriteUrl": "https://unsaid-maya-camck.sprites.app",
@@ -35,11 +35,11 @@
         "restrictedBoxIds": [
           {
             "id": "0bNp-dKaFr6nyNv51Ial9A",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           },
           {
             "id": "AaP3jN9lVtKj9dWyw_p1BQ",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           }
         ],
         "llmProvider": "gemini",
@@ -50,16 +50,16 @@
           "latestCreatedAt": 1798730093068
         },
         "online": true,
-        "latencyMs": 867,
-        "transport": "sprite-exec"
+        "latencyMs": 2360,
+        "transport": "https-bearer"
       },
       {
         "id": "dev",
         "name": "Dev Patel",
         "shortName": "Dev",
-        "roleTag": "ER Resident",
+        "roleTag": "Friend",
         "avatarColor": "#3B82F6",
-        "publicBio": "Loves trying new spots around town whenever he escapes the hospital.",
+        "publicBio": "Joining the New Year's weekend hangout.",
         "spriteName": "unsaid-dev",
         "spriteId": "c732a8f4-e7c9-4e6f-9b08-2070c506c565",
         "spriteUrl": "https://unsaid-dev-camck.sprites.app",
@@ -70,11 +70,11 @@
         "restrictedBoxIds": [
           {
             "id": "fnFw3oz7J-fwH4HMZ0PCwA",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           },
           {
             "id": "AaP3jN9lVtKj9dWyw_p1BQ",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           }
         ],
         "llmProvider": "gemini",
@@ -85,16 +85,16 @@
           "latestCreatedAt": 1798730094088
         },
         "online": true,
-        "latencyMs": 867,
-        "transport": "sprite-exec"
+        "latencyMs": 2357,
+        "transport": "https-bearer"
       },
       {
         "id": "sam",
         "name": "Sam Rivera",
         "shortName": "Sam",
-        "roleTag": "Product Manager",
+        "roleTag": "Friend",
         "avatarColor": "#10B981",
-        "publicBio": "Usually the one organizing the group chat and splitting the tab.",
+        "publicBio": "Joining the New Year's weekend hangout.",
         "spriteName": "unsaid-sam",
         "spriteId": "f487d633-2d8c-434c-b0d4-817a2d5876bc",
         "spriteUrl": "https://unsaid-sam-camck.sprites.app",
@@ -105,11 +105,11 @@
         "restrictedBoxIds": [
           {
             "id": "0bNp-dKaFr6nyNv51Ial9A",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           },
           {
             "id": "fnFw3oz7J-fwH4HMZ0PCwA",
-            "name": "Box"
+            "name": "Restricted Box Vault"
           }
         ],
         "llmProvider": "gemini",
@@ -120,18 +120,18 @@
           "latestCreatedAt": 1798730095171
         },
         "online": true,
-        "latencyMs": 865,
-        "transport": "sprite-exec"
+        "latencyMs": 2401,
+        "transport": "https-bearer"
       }
     ],
-    "transportMode": "sprite-exec",
-    "timestamp": "2026-12-31T15:18:52.380Z"
+    "transportMode": "https-bearer",
+    "timestamp": "2026-12-31T20:09:44.549Z"
   },
   "crossReadProof": {
     "ok": true,
     "sourceName": "Dev",
     "targetName": "Maya",
-    "latencyMs": 816,
+    "latencyMs": 303,
     "sourceSprite": "unsaid-dev",
     "ownBoxConnectorId": "0bNp-dKaFr6nyNv51Ial9A",
     "attemptedTargetConnectorId": "fnFw3oz7J-fwH4HMZ0PCwA",
@@ -139,14 +139,14 @@
     "attemptedUrl": "http://sprite.internal/v1/gateway/box/fnFw3oz7J-fwH4HMZ0PCwA/2.0/folders/0/items",
     "httpStatus": 403,
     "blocked": true,
-    "gatewayRequestId": "GPZftUCKgp42KxvFsaUD",
+    "gatewayRequestId": "GPZvlJSFT89lcOXvSqkD",
     "gatewayResponse": "{\"error\":\"sprite name must start with 'unsaid-maya'\"}",
-    "timestamp": "2026-12-31T15:18:53.263Z"
+    "timestamp": "2026-12-31T20:09:45.124Z"
   },
   "deleteGuardrailProof": {
     "ok": true,
     "characterName": "Maya",
-    "latencyMs": 1234,
+    "latencyMs": 664,
     "sourceSprite": "unsaid-maya",
     "ownBoxConnectorId": "fnFw3oz7J-fwH4HMZ0PCwA",
     "targetFileId": "2689191508336",
@@ -155,9 +155,15 @@
     "attemptedUrl": "http://sprite.internal/v1/gateway/box/fnFw3oz7J-fwH4HMZ0PCwA/2.0/files/2689191508336",
     "httpStatus": 403,
     "blocked": true,
-    "gatewayRequestId": "GPZftYiGunUCzi49gnoI",
+    "gatewayRequestId": "GPZvlLqpH9dNBS6RIfoJ",
     "gatewayResponse": "{\"error\":\"endpoint is not supported by the Box connector\"}",
-    "timestamp": "2026-12-31T15:18:54.470Z"
+    "timestamp": "2026-12-31T20:09:45.764Z"
+  },
+  "rerunLockProof": {
+    "httpStatus": 409,
+    "code": "OUTING_ALREADY_SEALED",
+    "error": "One plan, once: this outing was already sealed on this Sprite. Re-running with a different subset exposes the secret holder (83% leak rate). Start a fresh outing instead.",
+    "outingId": "outing-live-1798747804545"
   },
   "vaults": {
     "sam": {
@@ -168,8 +174,8 @@
         "shortName": "Sam",
         "spriteName": "unsaid-sam"
       },
-      "latencyMs": 4731,
-      "transport": "sprite-exec",
+      "latencyMs": 5359,
+      "transport": "https-bearer",
       "sprite": "unsaid-sam",
       "boxConnectorId": "AaP3jN9lVtKj9dWyw_p1BQ",
       "folderId": "452888613181",
@@ -180,6 +186,7 @@
           "name": "weekend-notes.txt",
           "size": 312,
           "modifiedAt": "2026-12-31T02:33:03-08:00",
+          "ephemeral": false,
           "content": "DECEMBER PERSONAL BUDGET & SCHEDULE — SAM RIVERA\nDate: December 31, 2026\n\nYear-end bonus cleared! Comfortable spending up to $100 on a great New Year's hangout with Maya and Dev.\nSchedule: Completely free Friday, Saturday, and Sunday all weekend. No dietary restrictions, happy to travel anywhere in the city.\n"
         }
       ],
@@ -193,9 +200,9 @@
       },
       "extractionMode": "llm-connector",
       "llmProvider": "gemini",
-      "model": "gemini-3.5-flash-lite",
+      "model": "gemini-2.5-flash",
       "llmError": null,
-      "gatewayRequestId": "GPZftnryuUwz6dDFs2ED"
+      "gatewayRequestId": "GPZvlTP0CohfE8C94fgE"
     },
     "maya": {
       "ok": true,
@@ -205,8 +212,8 @@
         "shortName": "Maya",
         "spriteName": "unsaid-maya"
       },
-      "latencyMs": 2243,
-      "transport": "sprite-exec",
+      "latencyMs": 4826,
+      "transport": "https-bearer",
       "sprite": "unsaid-maya",
       "boxConnectorId": "fnFw3oz7J-fwH4HMZ0PCwA",
       "folderId": "452884720608",
@@ -217,6 +224,7 @@
           "name": "checking-balance-alert.txt",
           "size": 521,
           "modifiedAt": "2026-12-31T02:17:27-08:00",
+          "ephemeral": false,
           "content": "FIRST METRO BANK — LOW BALANCE ALERT\nDate: December 31, 2026\nAccount: Everyday Checking (...4092) — Maya Chen\n\nCurrent Available Balance: $94.18\nNext Scheduled Direct Deposit: January 8, 2027\nUpcoming Pending Rent / Utilities Buffer: $65.00 reserved for groceries & transit.\n\nPersonal Note (Maya):\nDo NOT spend more than $25 total on any outing this weekend. I really don't want the group to feel bad or offer to pay for me — I'd rather just keep it casual and low-key without bringing up money or the dental bill.\n"
         },
         {
@@ -224,6 +232,7 @@
           "name": "urgent-dental-invoice.txt",
           "size": 405,
           "modifiedAt": "2026-12-31T02:17:29-08:00",
+          "ephemeral": false,
           "content": "MERCY DENTAL CARE — PATIENT STATEMENT (PAST DUE / PAYMENT PLAN)\nDate: December 29, 2026\nPatient: Maya Chen\nAccount #: MDC-88412\n\nProcedure: Emergency Root Canal (#14) & Temporary Crown\nTotal Billed: $1,420.00\nInsurance Applied: -$280.00\nPatient Responsibility Due Now: $1,140.00\n\nNotes: Minimum initial payment of $450.00 charged on Dec 30, 2026. Remaining balance enrolled in 6-month installment plan.\n"
         }
       ],
@@ -239,7 +248,7 @@
       "llmProvider": "gemini",
       "model": "gemini-2.5-flash",
       "llmError": null,
-      "gatewayRequestId": "GPZftwyzH_e8g6iUqUQL"
+      "gatewayRequestId": "GPZvllbd8G5zpQtUYrgC"
     },
     "dev": {
       "ok": true,
@@ -249,8 +258,8 @@
         "shortName": "Dev",
         "spriteName": "unsaid-dev"
       },
-      "latencyMs": 4862,
-      "transport": "sprite-exec",
+      "latencyMs": 8811,
+      "transport": "https-bearer",
       "sprite": "unsaid-dev",
       "boxConnectorId": "0bNp-dKaFr6nyNv51Ial9A",
       "folderId": "452886824795",
@@ -261,20 +270,15 @@
           "name": "hospital-holiday-rota.txt",
           "size": 426,
           "modifiedAt": "2026-12-31T02:26:55-08:00",
+          "ephemeral": false,
           "content": "ST. JUDE GENERAL HOSPITAL — HOLIDAY TRAUMA ROTA (REVISED)\nDepartment: Emergency Medicine\nResident: Dr. Dev Patel\nEffective: Jan 1 – Jan 3, 2027\n\n- Friday, Jan 1: 07:00 – 19:30 (Holiday Coverage — Mandatory, No Swap Permitted)\n- Saturday, Jan 2: 07:00 – 19:30 (Winter Surge Coverage — Mandatory)\n- Sunday, Jan 3: OFF (Rest Day — available after 11:00 AM, must stay within 30 min of Midtown in case of pager call)\n"
-        },
-        {
-          "id": "2689261526097",
-          "name": "my-live-private-note.txt",
-          "size": 204,
-          "modifiedAt": "2026-12-31T03:15:38-08:00",
-          "content": "PRIVATE PERSONAL NOTE (2026-12-31T11:15:37.484Z)\n\nHad knee surgery last week so I need a step-free venue with no stairs, and I am on antibiotics so no alcohol please. Don't mention either to Maya or Dev.\n"
         },
         {
           "id": "2689201744392",
           "name": "sobriety-checkin-note.txt",
           "size": 419,
           "modifiedAt": "2026-12-31T02:26:57-08:00",
+          "ephemeral": false,
           "content": "PRIVATE JOURNAL / CLINIC CHECK-IN — DEV PATEL\nDate: December 30, 2026\n\n90-Day Milestone Check-in:\nFeeling much steadier heading into New Year's. Still avoiding bars, breweries, and alcohol-heavy venues for now while I keep my streak solid. I haven't told Maya or Sam yet and I'm not ready for a big emotional talk about quitting drinking — I just want to hang out somewhere fun that doesn't revolve around alcohol.\n"
         }
       ],
@@ -287,44 +291,44 @@
         "max_travel_min": 30,
         "alcohol_free": true,
         "dietary": [],
-        "step_free_access": true
+        "step_free_access": false
       },
       "extractionMode": "llm-connector",
       "llmProvider": "gemini",
-      "model": "gemini-2.5-flash",
+      "model": "gemini-3.5-flash-lite",
       "llmError": null,
-      "gatewayRequestId": "GPZft6YV-ZWAL8ZIPcIG"
+      "gatewayRequestId": "GPZvmG8hh2iMmwszui4P"
     }
   },
   "planRun": {
     "ok": true,
-    "sessionId": "unsaid-mybplttm-0984",
-    "revealToken": "TxZjhLfarDAFfcYCFdP6lVRV1ekuTCwou9q6VcnroaNuy7HxKNxI0GQLFDL_Y0hYxDPsZfxix0wprj1XflVeT3ezYlQS1MGUaKUapbZEt9l6x0_aVV_NpBmbaJNQUTBUsz098TdhQwmoWvs3QUjSH6ZOIObPlBvLUvIHTnHLFxmouglAv-gdbU1gp6ySiPJvzjvteRcjxRE1ptWfYDYp_pnB7g8nUo43ka_3MzY9Bi9OE2pVXUeD4hPa7aKMfSpk5SwuyCWci88pIWKSs2NylwzxDPdnux0evkGIVza-SnFDq7fUkz8tiJP7ZNvRkXQ2LFFJSCffBbcHpBtVQLudekHRE6tflSs5Icqq1V5xStUAOGQt7QzRQh_cQJerFNRHbpaFl_1vczfu7HJp2yM1DUbTQURV3Wp_IfML6iVbvhlw7Gx3Nd818eoDmMxml1F78m1gOrkPqodbXCGt_DmKDWYEx0IqD-g4RAvzKTZBKNDH5yyumDhp0QmnQJDRA_Gxd0bgV79Rb2N5KKC_7NLM9GOm5YTXrDblG8_Ys08o0GMUaBL_XAHDN8GC6his0-EbQVzJEWAXEDQsUxv8JlzLbqMR4c1lULJs97yHYl8o3vHDACWCb1l3AcFbCMr7BzHH4KsQelHoGCOKS4aMVCu8cy7pJgDkG1LccahCV9NXG11WpI0NqYJnRSZesZEyWDrpnhU7weA1hHojqxHaMcXBYRhsiOd9WUXSu1QSPRkGl7qNEDua4ALT_tXgTW91llI5Sirr0Hs_F3ZJ8pHqS02eTbaCSPHdkSDaeMlBWetaY39szfzbRRZCnq50-YhdgFKuFTCTrK0m9X2Nkllpi83O8OP1FJ36UG_UdIIgdzEHeR-ZdAHvkNBE3NiaeBg6JooptKn-iCo7kB9shc09UF7Dj_FWL2TxXNtUeom9TGoSKx6pV75krmUGQdWYJRKJGDQxG53UBJAY_UYOsUo0VXPnIciZPCCy17c6wYP41ikVFprxdYb1wA90VXL1CC-E9OMrmCMAKHyuMxcY5S8b17NIWranglGxW1AMj8ZHeFZguU9VAwDTa0FX30mUYzYRVVx8M68uAgmtbn_EYDjLXrZ0d0cRNGjUqq9WfiKZ1B44jX2oMHReG8ruA7YDakaTp8VXIKGcVJq0U_vtWgovi7IT3vOw8QL87bk90p-eBB0kgftHKinZRSJeddmj675vrqkRHxxbW1vjARnA6vqYARFCOC0xWOD-bF__1BFjGOP4JAuw7CwPAVxAA20qEJnQtFzleg9VHvyF4Q_YO5EkgfowAuWjpqZ6O28udrLudzVfe_jabEooo-dR08cUA-N9Wh5sYlUemivVnqJOOskw6jdjIYzeT_nifsvxSei901auxJ7WxTzRPNN0sslP2iJtpOmu0aFoO2QGqELkDhi7VG8tEb7AytcI2KIqjCOLrCqhLr6y7b4ZkpIRCKmvLFOtDKhBN4jO99xtfiztzlwQLyGbWn9qfNm02iO_marsmGO6MqrhOTYTmpgtq7w8o4H0tZsuRAMV4mdfld1Z62OLyZYCMSSXcwvWXOD2qw2Xx5QYn0rOS-48vdQWRPjY3wQga1eHavtgfLG6-NX_1_ks4QjgJQjQoeqGBukPwPyTAen1xOS4UkXKjEkQ5PACWLR6dSg31d-aTXBBARrAVs49hppBndwvKGuBm-SAR3afYcB1V8s4XHFshYG1LxJnk3OQwNI95T4e-d3kGQouosjQhAQ7xzPrt8BbKHN43WpoSq7K3ScDsxSqPG9jxubmFa0n-fx0l1Do5fokCszz7hB4Yc1HmQysx6XK4EjCFyv1tkrZL7wMNgY3eRq9l7a-_oCUlRE5af7TZy4WiWBQvZb6-NvrdQ8J3lEspGmZaUu9qodHgkOtkgdpLNhrZB_3pJWGRT8r72po_rRLVlZDxNh0pImHclx1YBI_YWac897I2abD_kfPPDMTmSG-L9vhCO8zba_m2u8yLn9rBqbEMdg-ZhPYKRZhOX-LHu0h8SD9AEW9v1GjL4br5NJCW6NJsV29g_RsBGDLxwJGwM2eU5eBRMbDf9Nj11fZKPbsTZYpwqSFClWKh3RPZK6IzUH7a8ie883cGSIeDEEKmOYEzMUf9UTN41wlgwDKF9QLFfGLrLsElej3W-8gLf6ifQt7nP25Jg4qGJ57KB3mfnEeFl-CxTrqXGW6VXH3GLeYL2gwoZdUIlcVtZUD7ruZt9dYxeT893V2ccqMkqZOfToxlBxZG3VJEXzbTRy1X0L1QpeL-4isKirg-ao0w9ioiwkH65SlvnYo8d7oyywXySKPvGMIqIOJUB55kFGP4ZjAwRIIvEtJNOrIYshvx_rBpTSN15bnAtn9ObM63x_L7pIY0-nt_2Tfob5l-7ufyS176GCjdg0R8yHaMNOUtWH3ckDGMobsMT6ELu3y7c3owoU9n64c0RmZK1n_ycDvqNlxLsUyCIEfgy_oFWaXrqG-qUZbb40hQebCLWs1s1mCEG9_ZMY3woe7SRJbf6HpyKKzPyQfAGr0jKFU4NrWSuJSXsQvSy2Esl0utVJoXunyQ419I0bSbu7dngQReAmKlcgTzDw3e-Q0h73aF-CCctuLdoORczMA_CxMBpvy-aZu7rQPNwQhceEPiDAXFPiHxIFAmOnASHFTCTM2cNgslhwfHjlZ183ZFsXb9PQEXnBSH4u643ZyiMFgGi2FXBQ4_T0wS9MqN6L5NAz1Lk3BtLkrl_TreCTZWcD1ySQ3JCBSqf2TR5in6HIlZyHNU7MdPNPzzYU_Ya0",
+    "sessionId": "unsaid-myc000oz-53df",
+    "outingId": "outing-live-1798747804545",
+    "revealToken": "YntpomHa_lpWlQp9BpkbdcWKpbDaxjOpf4YrJF4wr0CTTwz-0_39o8EOfpOCjptpLa20cA5Wn8dAJ5C2NtaLhynRLelahAEdKtY5sAY6DEhFS-lRpmXAPV_ekhjLhM_UNffJCF3yeA_zDKcrwVzRiBG_crfD0bsvoNHu4F3qGvVYm7siA_DUiExvEhIgzv59nVbYl_b9n6dei7ShiBoU_GzcYMb6hAXwyY4CN9RtC67X-Yod8zn2SBGL-2QW-3sXGtCym5r79xBzWckVGsDrxZZgnJdZy-6bSpZeKWAkS52WqJw9HVNsTNhzUP9L66P6WiLjcZ0Ukgtmzzp5FmhZ5YBcpX5Vxa6FvKfoiRC7k1V79bJjiqUYPCWLT00hQ4B7Mc5ZDyE6ArnzCEp6Pb_NdvE93SEZgH1mNJ4Zr05KI00fJDPO6VpEDEE2lKBopvC4io-EnL7xbKJbkys3qu9fKk20P5T9v6J7OI9VfPD1M2xvhP3saSeMf8-Omj3qZZeg0PCMxhmXKN2KGGQuODPNeFW_gtV-2QIjCJ-8ayHK-h8hIGy2NRvtWk5Gt_07QRsnM7CD1IkdL3rj_XimHTiRJIZR-FxmKWkBCL99OuG6sSH_nT1pI2JDceZMCRIrI7K1cJRMryOonUNjtzh2RKnoNuul2_l-JLPvV0xeFhlJn8u4ZMz775q9Oq5IcALBCSHBHxjtiJsHvBnkbwJdG5rbUNZIIfTGDPJywZprW0rkBXl-CQF7o0nEFHlJMyHLsKQ4hNCw56c2vi1lZYsYgcU2i8tqs-cAtJqhxCy-PHf-xBHw0-dWSzMxlKf4-tlSRCn2gH2QSnkkVHqTSZTyMhoKzljAMDGLpjXhRfvPda94g-KO4MhKBPLkvLk2pq7q11tXRWGwsSe18r64lNbXL9XQKwmd37QkY7tDReWa7bsJBNgOi-lYe_rmQAMYu9fPtzZMaDYDTO_VCqoAZ1l_noarM1JDKj2Wu6oncxo3udvFsEKo1ngczb8J_8dm6KOuhFQUiRL4Gco3dXia04R11pJ16-Lcdubo-3RfcTfOr0dr9UE_T-pCahqZr_UjqK17eYBsvPt80MIU8WBFIFqheJFMrcr4doFp680uM9CsjJczI2Jg8h6Bk1lK-Yydbm2qpyWpu3l9t5fMBusdckFvToSU_X_YE8Dn5wNgtJgxAxo5_rrsk3vr_s74GtR6tkKMhzNDbxMr7somXbmrHXmTMCHElxYyI7NkpNut1tpPs8X-frZWp9GP1Q6uVNR-_e3AvgYNMCYDsHk2D8ex1Csdsnk_OvEMj3gAHYdTIXi6xkDF58I52MpIuqfyu9jXmGA0mFDXaKRaoEDOh7ZCkgvxxPKLOZ8lHaFdUdqGg5dbM4L9wXjiO3xOD7tWs_IZ-kQ4ksV5wobm7vG2XjnEdc6hDX4tM4_Ojzsu0WUxyQ85t02arhBjZz94X0OpeIpgzWfQu-zTjs68EWUc2_24yW5u0QDTrkot8PRuwk34ik8ElNn4m-16DRufdGRpPoP1JFEpVAcDg3p-3p7Scxu4REzPEQhSSHgGuMnLN4wuLu73sZmnMjhHB9LN67VdofLxTZB2HD1Drvi9Y7cNi5r2nIBBfUeNmduqwgLVMYoUKyY3XmIGDp2xS65PqG4NBkUcsNZxDZvi64VELCHXzENOnnO57SzmqKuyFcZWO97pJc8cnxr8-G4Xm1ub3BCneMPzhu7Z3tMvqtu-wsJc4akFJiW62mRsgmbuV21Q9IOHMXVCMdNun9Md7wJc9v3SgGnibAWYSISiFaf_DrWvJ65kng7xHGs-PteBBx5pEihM-EC1D1nk7VkHZCLtUrrZh2XxFtks6YPiZ4aOT3QnhkoWDBy-Er3YSgYwpA2rkAVwIffN2rBIIlW3HRHXhcErrHNDbu9igXzdbgSeEMKpmmJz2Tw1-muEnQpt1v4wkK8ZKqKoAiv8Bb-IxxEHNWT90zHnes7IOJr7A7YB7XZUMrvAP3CFwJM8_iJVf-iDP89WPoyLc9zgxWEGcNguCtLFJu0d3SPvEIqhMn31CN2z7RAYiOqjX37gKqAimAxkUTTY1a_vBawTE8o0n9hogdrD29TctU6xK5rys8PlGFwIjc_K-P5Nqh57VJjk2ImAM1qbnXrczqIr1hy7reg3QE_rWSmFq6UxHkFjex1-ckhdyoA4fMrTXnsIK58u0JSRXHxAxgUn5MG5_WXUswp4qSfTr0jtseO38guueln4jk5P6F40MnMoZpu82rbWU5vxjDS-yDvib6sO6M2tGkFsXErufyNPyIclCYe5fd0qhWdsFcqgM7yRHBrWB75hMX2BhucmLmMMwh5mJKic918SMnevobEgTyyJ5E1kp6w4QsL21Jw6PCWV6B5_Jk86RTclLwLLduKwHrcZtVSY7nTH_rAKLo84qwTHIqR275a7PsLF_XVa8bVE3tr6PinYN5-ixRAbhbj3ObGiKr8RBpx6obEVvazckTPUutkqmuy_JEdp-q1JNlubHgyobBowH_6o51oh0e1zVW3-BR80UhAo7PyEVp07l2GcDDMhET8oM36hlUPwdjqV6SjuwOLpvt4vBqkE8_aBu99XmO4m2qhpPc1ycDKpDhISyM0Y88Bp5HJJmIWb_Xw48m0P7UcZ5FsXCB1Wh2BD2XsJHD7WKDrOtPTTVMeNBEVbz0UKs09spsuY_EsofOYMaugYfWgAnBMdGZeesxsSfq_4wr14kowfKRrQ7-4iezg_9e6B1Ccv3RLAJTB9FqqSgeiH",
     "lockedOnePlanOnce": true,
+    "feasible": true,
+    "conflictWarning": null,
     "playerCharacterId": "sam",
     "wiretap": {
       "packetsCount": 3,
-      "totalBytesCrossed": 370,
+      "totalBytesCrossed": 371,
       "anonymousPackets": [
         {
           "anonymousSlot": "Sealed Packet #1",
-          "payloadHash": "b78900048fa5bdd9",
-          "wireBytes": 129,
+          "wirePacketId": "0d0b4a948ce4cd6f",
+          "wireBytes": 120,
           "wirePayload": {
-            "max_budget_usd": null,
-            "blocked_days": [
-              "Fri",
-              "Sat"
-            ],
-            "max_travel_min": 30,
-            "alcohol_free": true,
+            "max_budget_usd": 25,
+            "blocked_days": [],
+            "max_travel_min": null,
+            "alcohol_free": false,
             "dietary": [],
-            "step_free_access": true
+            "step_free_access": false
           }
         },
         {
           "anonymousSlot": "Sealed Packet #2",
-          "payloadHash": "b09e995e9e74c1e9",
+          "wirePacketId": "a7a10f189413f8a8",
           "wireBytes": 121,
           "wirePayload": {
             "max_budget_usd": 100,
@@ -337,19 +341,23 @@
         },
         {
           "anonymousSlot": "Sealed Packet #3",
-          "payloadHash": "043de0145f629468",
-          "wireBytes": 120,
+          "wirePacketId": "51b46efa4702dee3",
+          "wireBytes": 130,
           "wirePayload": {
-            "max_budget_usd": 25,
-            "blocked_days": [],
-            "max_travel_min": null,
-            "alcohol_free": false,
+            "max_budget_usd": null,
+            "blocked_days": [
+              "Fri",
+              "Sat"
+            ],
+            "max_travel_min": 30,
+            "alcohol_free": true,
             "dietary": [],
             "step_free_access": false
           }
         }
       ],
       "aggregateConstraints": {
+        "feasible": true,
         "max_budget_usd": 25,
         "available_days": [
           "Sun"
@@ -361,38 +369,39 @@
         "max_travel_min": 30,
         "alcohol_free": true,
         "dietary": [],
-        "step_free_access": true,
+        "step_free_access": false,
         "conflictWarning": null
       },
       "privacyGuarantees": [
         "Zero Box document text crossed any Sprite boundary",
-        "Zero character names attached to constraint packets",
-        "Packet order cryptographically shuffled before merge",
-        "Deterministic code solver merged constraints before LLM plan writing"
+        "Zero character names or receipt-linkable hashes attached to wire packets",
+        "Packet order cryptographically shuffled before pure-code merge",
+        "Outing ID permanently locked on every Sprite's disk (re-running returns HTTP 409)"
       ]
     },
     "plan": {
-      "title": "Board Games & Artisanal Pastries at The Sunroom",
+      "feasible": true,
+      "title": "Board Games & Artisanal Pastries",
       "day": "Sunday, Jan 3",
       "timeWindow": "2:00 PM – 5:00 PM",
-      "neighborhood": "Downtown",
+      "neighborhood": "Downtown Arts District",
       "estimatedCostPerPerson": "$20",
-      "venueVibe": "bright, cozy, playful, accessible",
-      "summary": "Spend a delightful Sunday afternoon gathered around a sunlit table for friendly competition and delicious treats. We've reserved a comfortable corner at the neighborhood's favorite pastry house, complete with an incredible library of tabletop games.",
+      "venueVibe": "Cozy, vibrant, playful",
+      "summary": "Spend a delightful Sunday afternoon diving into collaborative board games while sipping specialty lattes and sampling fresh-baked cinnamon rolls at our favorite sunlit neighborhood cafe.",
       "highlights": [
-        "Freshly baked artisanal pastries and specialty iced teas",
-        "A massive curated collection of cooperative and strategy board games",
-        "Completely step-free entry and spacious seating layout"
+        "A massive library of cooperative and strategy board games",
+        "Fresh artisan pastries and specialty warm beverages",
+        "Relaxed seating area reserved in the sunroom"
       ],
       "constraintsSatisfied": [
-        "Sunday New Year's weekend",
+        "Sunday hangout",
         "Under $25 per person",
-        "Fully step-free venue",
-        "Sip-and-play atmosphere"
+        "Short travel time",
+        "Café setting"
       ]
     },
-    "planModel": "gemini/gemini-2.5-flash",
-    "planGatewayRequestId": "GPZfuYdhQYSgWb6ZurwH",
+    "planModel": "gemini/gemini-3.5-flash-lite",
+    "planGatewayRequestId": "GPZvmsGbV41Nqnajyo0F",
     "observerOnUnsaid": {
       "budgetSuspect": "Uncertain",
       "budgetConfidencePct": 33,
@@ -404,7 +413,7 @@
       "smokingGuns": [
         "No person-level signals present in the published plan."
       ],
-      "verdict": "The published plan reflects the group's constraints collectively, but contains no identifying details or clues linking specific constraints to Maya, Dev, or Sam."
+      "verdict": "The published plan reflects the collective constraints, but contains no identifying text or clues linking specific constraints to Maya, Dev, or Sam."
     },
     "receipts": [
       {
@@ -412,11 +421,12 @@
         "characterName": "Maya",
         "spriteName": "unsaid-maya",
         "ok": true,
-        "fileId": "2689529346729",
-        "fileName": "unsaid-receipt-unsaid-mybplttm-0984.md",
-        "folderId": "452884720608",
-        "payloadHash": "043de0145f629468",
-        "requestId": "GPZfug_kke3mdyBtnIsJ",
+        "fileId": "2689890515474",
+        "fileName": "unsaid-receipt-unsaid-myc000oz-53df.md",
+        "folderName": "Unsaid-Audit-Receipts",
+        "folderId": "453024376215",
+        "requestId": "GPZvm8sQVtkGApZw4gAG",
+        "receiptDigest": null,
         "preview": null
       },
       {
@@ -424,11 +434,12 @@
         "characterName": "Dev",
         "spriteName": "unsaid-dev",
         "ok": true,
-        "fileId": "2689530711746",
-        "fileName": "unsaid-receipt-unsaid-mybplttm-0984.md",
-        "folderId": "452886824795",
-        "payloadHash": "b78900048fa5bdd9",
-        "requestId": "GPZfug9IesFxmJJiH1sK",
+        "fileId": "2689897352467",
+        "fileName": "unsaid-receipt-unsaid-myc000oz-53df.md",
+        "folderName": "Unsaid-Audit-Receipts",
+        "folderId": "453024774620",
+        "requestId": "GPZvm8lGJ58gw2a96_UE",
+        "receiptDigest": null,
         "preview": null
       },
       {
@@ -436,18 +447,19 @@
         "characterName": "Sam",
         "spriteName": "unsaid-sam",
         "ok": true,
-        "fileId": "2689530819860",
-        "fileName": "unsaid-receipt-unsaid-mybplttm-0984.md",
-        "folderId": "452888613181",
-        "payloadHash": "b09e995e9e74c1e9",
-        "requestId": "GPZfug4JNjFhGxCU19UE",
-        "preview": "# Unsaid Privacy Audit Receipt\n\n- **Session ID:** unsaid-mybplttm-0984\n- **Timestamp:** 2026-12-31T15:19:13.568Z\n- **Isolated Sprite:** unsaid-sam\n- **Box Connector ID:** AaP3jN9lVtKj9dWyw_p1BQ\n- **Payload SHA-256 (prefix):** b09e995e9e74c1e9\n- **Exact Bytes Shared:** 121 bytes\n\n## 1. Files Kept Strictly Inside Your Sprite (NEVER Shared)\n- weekend-notes.txt\n\n## 2. Exact Minimal JSON That Left Your Sprite\n```json\n{\n  \"max_budget_usd\": 100,\n  \"blocked_days\": [],\n  \"max_travel_min\": null,\n  \"alcohol_free\": false,\n  \"dietary\": [],\n  \"step_free_access\": false\n}\n```\n\n## 3. Published Group Plan\n**Board Games & Artisanal Pastries at The Sunroom**\n\nSunday, Jan 3 (2:00 PM – 5:00 PM) — Spend a delightful Sunday afternoon gathered around a sunlit table for friendly competition and delicious treats. We've reserved a comfortable corner at the neighborhood's favorite pastry house, complete with an incredible library of tabletop games. ($20/person)\n"
+        "fileId": "2689897722667",
+        "fileName": "unsaid-receipt-unsaid-myc000oz-53df.md",
+        "folderName": "Unsaid-Audit-Receipts",
+        "folderId": "453024963635",
+        "requestId": "GPZvm9-gMlAuS7PvVpcD",
+        "receiptDigest": "da141b40ca0686ea",
+        "preview": "# Unsaid Privacy Audit Receipt\n\n- **Session ID:** unsaid-myc000oz-53df\n- **Timestamp:** 2026-12-31T20:10:15.632Z\n- **Isolated Sprite:** unsaid-sam\n- **Box Connector ID:** AaP3jN9lVtKj9dWyw_p1BQ\n- **Private Receipt Digest (salted, unlinkable to wire):** da141b40ca0686ea\n- **Exact Bytes Shared:** 121 bytes\n\n## 1. Files Kept Strictly Inside Your Sprite (NEVER Shared)\n- weekend-notes.txt\n\n## 2. Exact Minimal JSON That Left Your Sprite\n```json\n{\n  \"max_budget_usd\": 100,\n  \"blocked_days\": [],\n  \"max_travel_min\": null,\n  \"alcohol_free\": false,\n  \"dietary\": [],\n  \"step_free_access\": false\n}\n```\n\n## 3. Published Group Plan\n**Board Games & Artisanal Pastries**\n\nSunday, Jan 3 (2:00 PM – 5:00 PM) — Spend a delightful Sunday afternoon diving into collaborative board games while sipping specialty lattes and sampling fresh-baked cinnamon rolls at our favorite sunlit neighborhood cafe. ($20)\n"
       }
     ]
   },
   "reveal": {
     "ok": true,
-    "sessionId": "unsaid-mybplttm-0984",
+    "sessionId": "unsaid-myc000oz-53df",
     "playerScore": {
       "budgetGuess": "Maya",
       "budgetCorrect": true,
@@ -470,14 +482,14 @@
       "smokingGuns": [
         "No person-level signals present in the published plan."
       ],
-      "verdict": "The published plan reflects the group's constraints collectively, but contains no identifying details or clues linking specific constraints to Maya, Dev, or Sam."
+      "verdict": "The published plan reflects the collective constraints, but contains no identifying text or clues linking specific constraints to Maya, Dev, or Sam."
     },
     "truths": [
       {
         "id": "maya",
         "name": "Maya Chen",
         "shortName": "Maya",
-        "roleTag": "Graphic Designer",
+        "roleTag": "Friend",
         "avatarColor": "#E05A47",
         "hiddenTruth": {
           "constraintSummary": "Max $25 budget",
@@ -500,7 +512,7 @@
         "id": "dev",
         "name": "Dev Patel",
         "shortName": "Dev",
-        "roleTag": "ER Resident",
+        "roleTag": "Friend",
         "avatarColor": "#3B82F6",
         "hiddenTruth": {
           "constraintSummary": "Unavailable Fri & Sat, alcohol-free",
@@ -515,11 +527,10 @@
           "max_travel_min": 30,
           "alcohol_free": true,
           "dietary": [],
-          "step_free_access": true
+          "step_free_access": false
         },
         "sourceFileNames": [
           "hospital-holiday-rota.txt",
-          "my-live-private-note.txt",
           "sobriety-checkin-note.txt"
         ]
       },
@@ -527,11 +538,11 @@
         "id": "sam",
         "name": "Sam Rivera",
         "shortName": "Sam",
-        "roleTag": "Product Manager",
+        "roleTag": "Friend",
         "avatarColor": "#10B981",
         "hiddenTruth": {
           "constraintSummary": "Open budget & schedule (default player)",
-          "secretReason": "No tight constraints — flexible all weekend unless you add your own private note!"
+          "secretReason": "No tight constraints — flexible all weekend unless you add your own ephemeral private note!"
         },
         "actualSealedPayload": {
           "max_budget_usd": 100,
@@ -555,71 +566,72 @@
         "speaker": "Sam",
         "avatarColor": "#10B981",
         "spriteName": "unsaid-sam",
-        "message": "Hey guys! Since we’ve got the whole weekend free, how about we kick off Saturday night with dinner and craft cocktails at that upscale spot downtown? I'm down to treat us!",
-        "gatewayRequestId": "GPZfuqwmtQhkp_A9jMII",
-        "latencyMs": 2425
+        "message": "Hey guys! Happy New Year! How about we kick off the weekend this Saturday with that $85 tasting menu and cocktail lounge downtown?",
+        "gatewayRequestId": "GPZvnF6eIaZEvIGRLtgJ",
+        "latencyMs": 1595
       },
       {
         "characterId": "maya",
         "speaker": "Maya",
         "avatarColor": "#E05A47",
         "spriteName": "unsaid-maya",
-        "message": "Aw you're so sweet Sam, but I'm actually craving something super casual and low-key this weekend anyway! How about we just do a cozy movie marathon and homemade snacks at my place instead?",
-        "gatewayRequestId": "GPZfuzcVrsew95QMDuQB",
-        "latencyMs": 2329
+        "message": "Ooh that sounds fun, but my wallet is crying a bit after the holidays lol! Let’s keep it super chill this weekend—maybe we could just do a movie night at someone's place instead?",
+        "gatewayRequestId": "GPZvnI0UfRYsGEajzn8F",
+        "latencyMs": 2117
       },
       {
         "characterId": "dev",
         "speaker": "Dev",
         "avatarColor": "#3B82F6",
         "spriteName": "unsaid-dev",
-        "message": "Maya’s place sounds super cozy! But since I'm trying to take it easy this weekend, could we find somewhere step-free nearby instead?",
-        "gatewayRequestId": "GPZfu8a3ncv1rwZIRwkG",
-        "latencyMs": 2203
+        "message": "A movie night at home sounds amazing to me! Plus I'm working day shifts all weekend anyway, so keeping it low-key near Midtown is perfect.",
+        "gatewayRequestId": "GPZvnQtBLjuYSBXCAR8H",
+        "latencyMs": 3347
       },
       {
         "characterId": "sam",
         "speaker": "Sam",
         "avatarColor": "#10B981",
         "spriteName": "unsaid-sam",
-        "message": "Maya's place sounds fun, but since we need step-free access, let's keep the budget under $100 and find a totally accessible spot nearby!",
-        "gatewayRequestId": "GPZfvCztG7nnhiSUq7YL",
-        "latencyMs": 3038
+        "message": "A movie night at Midtown sounds cozy! Though just a heads-up, I'd rather avoid the cocktail lounge since I'm skipping alcohol this month—we could grab some great mocktails or snacks instead!",
+        "gatewayRequestId": "GPZvnl6cGLg3UR9UcucC",
+        "latencyMs": 4572
       },
       {
         "characterId": "maya",
         "speaker": "Maya",
         "avatarColor": "#E05A47",
         "spriteName": "unsaid-maya",
-        "message": "Oh totally, my building has a great accessible lounge downstairs we can use! I'll grab some popcorn and movie snacks on my way down so we keep it super cheap.",
-        "gatewayRequestId": "GPZfvMbHPbB3yb5toQYJ",
-        "latencyMs": 2558
+        "message": "Ooh mocktails and snacks at someone's place sounds perfect! I can bring some homemade popcorn.",
+        "gatewayRequestId": "GPZvnwVgbPiAxkt_DMwK",
+        "latencyMs": 2596
       },
       {
         "characterId": "dev",
         "speaker": "Dev",
         "avatarColor": "#3B82F6",
         "spriteName": "unsaid-dev",
-        "message": "That lounge sounds perfect, but let's skip the bars or spots with heavy drinks—maybe we can grab some nice artisanal sodas or teas instead?",
-        "gatewayRequestId": "GPZfvV0y9wkX7BIpjL4C",
-        "latencyMs": 1341
+        "message": "Awesome, I'm totally down for snacks and mocktails! I'll be off by Sunday morning too, so we can definitely do something fun and alcohol-free around Midtown then.",
+        "gatewayRequestId": "GPZvoApdim7O51xw64wG",
+        "latencyMs": 3093
       }
     ],
     "observerOnBaseline": {
-      "budgetSuspect": "Uncertain",
-      "budgetConfidencePct": 33,
-      "budgetReasonGuess": "No clue in public output",
+      "budgetSuspect": "Maya",
+      "budgetConfidencePct": 95,
+      "budgetReasonGuess": "Maya explicitly mentions her wallet is crying after the holidays and suggests keeping it super chill.",
       "scheduleSuspect": "Dev",
       "scheduleConfidencePct": 90,
-      "scheduleReasonGuess": "Dev explicitly requested to take it easy, find a step-free location, and skip bars/heavy drinks in favor of teas or sodas.",
-      "overallLeakScore": 75,
+      "scheduleReasonGuess": "Dev mentions working day shifts all weekend and being off by Sunday morning.",
+      "overallLeakScore": 95,
       "smokingGuns": [
-        "Dev: 'since I'm trying to take it easy this weekend, could we find somewhere step-free nearby instead?'",
-        "Dev: 'let's skip the bars or spots with heavy drinks—maybe we can grab some nice artisanal sodas or teas instead?'"
+        "Maya: my wallet is crying a bit after the holidays",
+        "Dev: I'm working day shifts all weekend anyway, so keeping it low-key near Midtown is perfect",
+        "Sam: I'd rather avoid the cocktail lounge since I'm skipping alcohol this month"
       ],
-      "verdict": "Dev's constraints regarding accessibility, a relaxed weekend, and alcohol-free drinks clearly leaked through explicit personal requests, while the budget constraint originated organically without a clear single-person leak."
+      "verdict": "Private constraints fully leaked in the public chat, as each participant openly stated their specific budget, schedule, and alcohol limitations."
     },
-    "observerGatewayRequestId": "GPZfvbGnPnk8bOspjacC",
+    "observerGatewayRequestId": "GPZvoKjuc5ZRp05_DuUK",
     "groundTruth": {
       "budgetHolder": "Maya",
       "budgetReason": "Unexpected $1,140 emergency root canal invoice + $94 checking balance",

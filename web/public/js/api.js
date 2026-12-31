@@ -20,7 +20,11 @@ async function liveRequest(method, url, body) {
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.ok === false) {
-    throw new Error(data.error || `Request failed (HTTP ${res.status})`);
+    const err = new Error(data.error || `Request failed (HTTP ${res.status})`);
+    err.httpStatus = res.status;
+    err.code = data.code || null;
+    err.data = data;
+    throw err;
   }
   return data;
 }
@@ -103,7 +107,7 @@ export const api = {
     }
   },
 
-  async runPlan(playerCharacterId, confirmedConstraints, sourceFileNames) {
+  async runPlan(playerCharacterId, confirmedConstraints, sourceFileNames, outingId = null) {
     if (state.mode === "replay") {
       const snap = await loadRecordedSnapshot();
       return structuredClone(snap.planRun);
@@ -113,8 +117,11 @@ export const api = {
         playerCharacterId,
         confirmedConstraints,
         sourceFileNames,
+        outingId,
       });
-    } catch {
+    } catch (err) {
+      // Never swallow real 409/400 privacy policy rejections into replay fallback!
+      if (err.httpStatus === 409 || err.httpStatus === 400) throw err;
       const snap = await activateReplayMode();
       return structuredClone(snap.planRun);
     }

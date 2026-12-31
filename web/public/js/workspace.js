@@ -21,6 +21,7 @@ const REASONS = [
 let isoDrawerOpen = false;
 let isoBusy = false;
 let delBusy = false;
+let rerunTestBusy = false;
 let sealing = false;
 let revealing = false;
 let vaultBusy = false;
@@ -110,14 +111,20 @@ export function mount(root) {
         "calendar-blank",
         "Schedule & vibe",
         agg
-          ? `${(agg.available_days || []).join(", ")}${agg.alcohol_free ? ", no bars" : ""}`
+          ? agg.feasible === false
+            ? "No common day available"
+            : `${(agg.available_days || []).join(", ")}${agg.alcohol_free ? ", no bars" : ""}`
           : "Fri Jan 1 – Sun Jan 3",
         agg
-          ? agg.max_travel_min
+          ? agg.feasible === false
+            ? "Hard limits preserved — no plan forced"
+            : agg.max_travel_min
             ? `Within ${agg.max_travel_min} min travel`
             : "No travel limit"
           : "Other friends' Box vaults stay sealed",
-        null
+        agg && agg.feasible === false
+          ? h("span", { class: "tag tag-risk mcard-flag", text: "Conflict" })
+          : null
       ),
       summaryCard(
         "shield-check",
@@ -393,7 +400,10 @@ export function mount(root) {
             pillClass: "pill-ask",
             pillText: `${pkt.wireBytes} B`,
             bodyNodes: [
-              h("div", { class: "line muted", text: `Sender stripped · sha256 ${pkt.payloadHash}` }),
+              h("div", {
+                class: "line muted",
+                text: `Sender stripped · wire ID ${pkt.wirePacketId || pkt.payloadHash} (salted, unlinkable to receipts)`,
+              }),
               h("button", {
                 type: "button",
                 class: "link-btn",
@@ -688,13 +698,27 @@ export function mount(root) {
 
   function renderPublishedPlanSheet(page, planRes) {
     const plan = planRes.plan || {};
+    const isConflict = planRes.feasible === false || plan.feasible === false;
     page.append(
       h(
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px", fontFamily: "var(--font-ui)", flexWrap: "wrap" } },
-        h("span", { class: "pill pill-ok" }, icon("lock-simple"), "One plan, once"),
+        h(
+          "span",
+          { class: isConflict ? "pill pill-risk" : "pill pill-ok" },
+          icon(isConflict ? "warning" : "lock-simple"),
+          isConflict ? "No feasible day" : "One plan, once"
+        ),
         h("span", { class: "tag", text: `Rendered via ${planRes.planModel || "gemini"}` })
       ),
+      isConflict
+        ? h(
+            "div",
+            { class: "note note-risk", style: { marginBottom: "14px", fontFamily: "var(--font-ui)" } },
+            icon("warning"),
+            h("span", { text: planRes.conflictWarning || plan.summary })
+          )
+        : null,
       h("h2", { class: "plan-sheet-title", text: plan.title || "Weekend Hangout" }),
       h(
         "div",
@@ -775,7 +799,7 @@ export function mount(root) {
               "div",
               { class: "insp-meta" },
               h("span", { class: "pill pill-ask", text: `${pkt.wireBytes} bytes` }),
-              h("span", { text: `sha256 ${pkt.payloadHash}` })
+              h("span", { text: `salted wire ID ${pkt.wirePacketId || pkt.payloadHash}` })
             )
           ),
           closeBtn
@@ -845,12 +869,12 @@ export function mount(root) {
             { class: "note" },
             icon("lock-simple"),
             h("span", {
-              text: `${rc.fileName} was written directly into ${rc.characterName}'s private Box folder via ${rc.spriteName}. Its body stays sealed so it cannot spoil the guessing game.`,
+              text: `${rc.fileName} was written directly into ${rc.characterName}'s private ${rc.folderName || "Unsaid-Audit-Receipts"} Box folder via ${rc.spriteName}. Its digest and body stay sealed inside ${rc.characterName}'s Box so no wire packet can be matched to a person.`,
             })
           ),
           h("div", {
             class: "code-box",
-            text: `sprite: ${rc.spriteName}\nbox_file_id: ${rc.fileId}\npayload_sha256: ${rc.payloadHash}\ngateway_request_id: ${rc.requestId || "n/a"}`,
+            text: `sprite: ${rc.spriteName}\nbox_folder: ${rc.folderName || "Unsaid-Audit-Receipts"}\nbox_file_id: ${rc.fileId}\ngateway_request_id: ${rc.requestId || "n/a"}\nreceipt_digest: (sealed inside ${rc.characterName}'s Box — unlinkable to wire)`,
           }),
           h(
             "button",
@@ -1068,17 +1092,37 @@ export function mount(root) {
       h(
         "div",
         { class: "insp-foot" },
-        h(
-          "button",
-          {
-            type: "button",
-            class: "btn btn-primary btn-block",
-            disabled: sealing,
-            onClick: sealAndPublish,
-          },
-          sealing ? h("span", { class: "spinner" }) : icon("seal-check"),
-          sealing ? "Sealing 3 Sprites & writing Box receipts…" : "Seal all 3 Sprites & publish plan"
-        ),
+        state.planResult
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-dark btn-block",
+                disabled: rerunTestBusy,
+                onClick: testDifferencingLock,
+              },
+              rerunTestBusy ? h("span", { class: "spinner" }) : icon("prohibit"),
+              rerunTestBusy ? "Testing 409 lock…" : "Test re-run attack (blocked 409)"
+            )
+          : h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-primary btn-block",
+                disabled: sealing,
+                onClick: sealAndPublish,
+              },
+              sealing ? h("span", { class: "spinner" }) : icon("seal-check"),
+              sealing ? "Sealing 3 Sprites & writing Box receipts…" : "Seal all 3 Sprites & publish plan"
+            ),
+        state.rerunLockProof
+          ? h(
+              "div",
+              { class: "note note-risk" },
+              icon("prohibit"),
+              h("span", { text: `HTTP ${state.rerunLockProof.status}: ${state.rerunLockProof.error}` })
+            )
+          : null,
         state.planResult
           ? h(
               "button",
@@ -1272,10 +1316,16 @@ export function mount(root) {
     const t0 = performance.now();
     try {
       const files = (state.vaultData?.sourceFiles || []).map((f) => f.name);
-      const data = await api.runPlan(state.selectedCharId, state.draftConstraints, files);
+      const data = await api.runPlan(
+        state.selectedCharId,
+        state.draftConstraints,
+        files,
+        state.outingId
+      );
       state.planResult = data;
       state.planWallMs = performance.now() - t0;
       state.revealResult = null;
+      state.rerunLockProof = null;
       state.guesses = {
         budgetGuess: null,
         scheduleGuess: null,
@@ -1285,11 +1335,50 @@ export function mount(root) {
       state.selectedInspectorItem = { type: "game" };
       expandedBoardId = "packet-0";
       document.dispatchEvent(new CustomEvent("state-updated"));
-      toast("All 3 Sprites sealed, plan published, and Box receipts saved");
+      toast(
+        data.feasible === false
+          ? "Schedule conflict detected — no plan forced, limits kept secret"
+          : "All 3 Sprites sealed once, plan published, and Box receipts saved"
+      );
     } catch (err) {
-      toast(`Could not publish plan: ${err.message}`);
+      if (err.httpStatus === 409) {
+        state.rerunLockProof = { status: 409, error: err.message };
+        toast("Blocked with HTTP 409 — outing already sealed once");
+      } else {
+        toast(`Could not publish plan: ${err.message}`);
+      }
     } finally {
       sealing = false;
+      if (document.contains(wrap)) draw();
+    }
+  }
+
+  async function testDifferencingLock() {
+    if (rerunTestBusy) return;
+    rerunTestBusy = true;
+    draw();
+    try {
+      if (state.mode === "replay") {
+        state.rerunLockProof = {
+          status: 409,
+          error:
+            "One plan, once: this outing was already sealed on each Sprite's persistent disk. Re-running with a subset exposes the secret holder (83% leak rate).",
+        };
+        toast("Blocked with HTTP 409 (recorded lock demonstration)");
+        return;
+      }
+      const files = (state.vaultData?.sourceFiles || []).map((f) => f.name);
+      await api.runPlan(
+        state.selectedCharId,
+        state.draftConstraints,
+        files,
+        state.planResult?.outingId || state.outingId
+      );
+    } catch (err) {
+      state.rerunLockProof = { status: err.httpStatus || 409, error: err.message };
+      toast(`Blocked with HTTP ${err.httpStatus || 409} — One plan, once enforced`);
+    } finally {
+      rerunTestBusy = false;
       if (document.contains(wrap)) draw();
     }
   }

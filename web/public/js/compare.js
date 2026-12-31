@@ -53,10 +53,10 @@ export function mount(root) {
     );
 
     // 2. Top 3 big .stat-row KPI cards
-    const baseLeak = baseObs ? `${baseObs.overallLeakScore}%` : "10/10";
+    const baseLeak = baseObs ? `${baseObs.overallLeakScore}%` : "60–95%";
     const baseLabel = baseObs
       ? `leak score in normal chat (${fmtMs(state.baselineWallMs)})`
-      : "leaked in 10-trial eval (run live below)";
+      : "observed in live 3-Sprite chat runs (run live below)";
     const unsaidLeak = `${unsaidObs.overallLeakScore ?? 0}%`;
     const wireBytes = state.planResult
       ? `${state.planResult.wiretap.totalBytesCrossed} B`

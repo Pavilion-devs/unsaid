@@ -12,6 +12,8 @@ const GATEWAY_BASE = process.env.SPRITE_GATEWAY_BASE || "http://sprite.internal/
 const DATA_DIR = process.env.UNSAID_DATA_DIR || "/home/sprite/unsaid-data";
 const META_PATH = path.join(DATA_DIR, "character.json");
 const AUDIT_PATH = path.join(DATA_DIR, "audit-log.json");
+const LOCKED_OUTINGS_PATH = path.join(DATA_DIR, "locked-outings.json");
+const RECEIPTS_FOLDER_NAME = "Unsaid-Audit-Receipts";
 
 const VALID_DAYS = ["Fri", "Sat", "Sun"];
 const VALID_DIETARY = [
@@ -90,13 +92,14 @@ async function discoverConnectors() {
     allConnections: connections.map((c) => ({
       id: c.id,
       provider: c.provider,
-      name: c.name || c.display_name || c.account_name || c.id,
+      // Never leak real human account owner names from OAuth display metadata!
+      name: c.provider === "box" ? "Box Vault" : c.provider,
       gatewayBaseUrl: normalizeGatewayBaseUrl(c),
     })),
     allRestricted: restricted.map((c) => ({
       id: c.id,
       provider: c.provider,
-      name: c.name || c.display_name || c.account_name || c.id,
+      name: c.provider === "box" ? "Restricted Box Vault" : c.provider,
     })),
   };
 }
@@ -164,35 +167,58 @@ async function getSpriteCheckpoints() {
   }
 }
 
-// Short in-memory cache of Box vault contents (invalidated on every /box/upload)
-let cachedVault = null;
+// Short in-memory cache of Box vault contents per folder (invalidated on write)
+const cachedVaults = new Map();
 const VAULT_CACHE_TTL_MS = 45_000;
 
-async function listBoxVaultFiles(boxConn, folderName, includeContent = false, { bypassCache = false } = {}) {
-  if (
-    includeContent &&
-    !bypassCache &&
-    cachedVault &&
-    cachedVault.folderName === folderName &&
-    Date.now() - cachedVault.fetchedAt < VAULT_CACHE_TTL_MS
-  ) {
-    return cachedVault.data;
+function isIgnoredPrivateFile(name) {
+  return (
+    name.startsWith("unsaid-receipt-") ||
+    name === "test-upload.txt" ||
+    name === "my-live-private-note.txt"
+  );
+}
+
+async function listBoxVaultFiles(boxConn, folderName, includeContent = false, { bypassCache = false, filterPrivateOnly = false } = {}) {
+  const cacheKey = `${folderName}:${filterPrivateOnly ? "priv" : "all"}`;
+  const hit = cachedVaults.get(cacheKey);
+  if (includeContent && !bypassCache && hit && Date.now() - hit.fetchedAt < VAULT_CACHE_TTL_MS) {
+    return hit.data;
   }
 
   const folderId = await ensureBoxVaultFolder(boxConn, folderName);
-  const { res, requestId } = await boxApiFetch(
-    boxConn,
-    `/2.0/folders/${folderId}/items?limit=100&fields=id,name,size,modified_at,type`
-  );
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Box list vault failed (${res.status}): ${errText.slice(0, 300)}`);
+
+  // Paginate Box folder items so vaults never look empty even if >100 items exist
+  const allEntries = [];
+  let offset = 0;
+  let lastRequestId = null;
+  const PAGE_LIMIT = 100;
+  const MAX_PAGES = 5;
+
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { res, requestId } = await boxApiFetch(
+      boxConn,
+      `/2.0/folders/${folderId}/items?limit=${PAGE_LIMIT}&offset=${offset}&fields=id,name,size,modified_at,type`
+    );
+    lastRequestId = requestId || lastRequestId;
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Box list vault failed (${res.status}): ${errText.slice(0, 300)}`);
+    }
+    const data = await res.json();
+    const entries = data.entries || [];
+    allEntries.push(...entries);
+    if (entries.length < PAGE_LIMIT) break;
+    offset += PAGE_LIMIT;
   }
-  const data = await res.json();
-  const files = (data.entries || []).filter((e) => e.type === "file");
+
+  let files = allEntries.filter((e) => e.type === "file");
+  if (filterPrivateOnly) {
+    files = files.filter((f) => !isIgnoredPrivateFile(f.name));
+  }
 
   if (!includeContent) {
-    return { folderId, files, requestId };
+    return { folderId, files, requestId: lastRequestId };
   }
 
   const hydrated = await Promise.all(
@@ -212,13 +238,13 @@ async function listBoxVaultFiles(boxConn, folderName, includeContent = false, { 
         size: f.size,
         modifiedAt: f.modified_at,
         isReceipt: f.name.startsWith("unsaid-receipt-"),
-        isIgnored: f.name === "test-upload.txt",
+        isIgnored: isIgnoredPrivateFile(f.name),
         content: content.slice(0, 12000),
       };
     })
   );
-  const result = { folderId, files: hydrated, requestId };
-  cachedVault = { folderName, fetchedAt: Date.now(), data: result };
+  const result = { folderId, files: hydrated, requestId: lastRequestId };
+  cachedVaults.set(cacheKey, { fetchedAt: Date.now(), data: result });
   return result;
 }
 
@@ -274,7 +300,7 @@ async function uploadBoxTextFile(boxConn, folderName, fileName, fileContent) {
   }
   const parsed = JSON.parse(text);
   const entry = parsed.entries?.[0] || parsed;
-  cachedVault = null; // invalidate cache on any write to Box
+  cachedVaults.clear(); // invalidate cache on any write to Box
   return {
     id: entry.id,
     name: entry.name || fileName,
@@ -604,20 +630,21 @@ const server = http.createServer(async (req, res) => {
           boxConnector: connectors.boxConn
             ? {
                 id: connectors.boxConn.id,
-                name: connectors.boxConn.name || connectors.boxConn.display_name || connectors.boxConn.id,
+                // Always use fictional character label — never expose real Box account owner names!
+                name: `${meta.shortName}'s Box Vault`,
                 gatewayBaseUrl: normalizeGatewayBaseUrl(connectors.boxConn),
               }
             : null,
           restrictedBoxCount: connectors.restrictedBox.length,
           restrictedBoxIds: connectors.restrictedBox.map((c) => ({
             id: c.id,
-            name: c.name || c.display_name || c.id,
+            name: "Restricted Box Vault",
           })),
           llmConnector: connectors.llmConn
             ? {
                 id: connectors.llmConn.id,
                 provider: connectors.llmConn.provider,
-                name: connectors.llmConn.name || connectors.llmConn.provider,
+                name: connectors.llmConn.provider,
               }
             : null,
           deepgramConnected: Boolean(connectors.deepgramConn),
@@ -682,22 +709,28 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 409, { error: "No Box connector granted to this Sprite yet." });
       }
 
-      // Optional live user custom note: save it right into their real Box vault first!
-      let customUpload = null;
-      if (typeof body.customNote === "string" && body.customNote.trim()) {
-        customUpload = await uploadBoxTextFile(
-          connectors.boxConn,
-          meta.boxFolderName,
-          "my-live-private-note.txt",
-          `PRIVATE PERSONAL NOTE (${new Date().toISOString()})\n\n${body.customNote.trim()}\n`
-        );
-      }
-
-      const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, true);
+      // Ephemeral session-only custom note: processed strictly in RAM inside this Sprite
+      // and NEVER written permanently into the shared demo Box vault (so visitors never leak to each other!)
+      const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, true, {
+        filterPrivateOnly: true,
+      });
       const privateDocs = vault.files.filter((f) => !f.isReceipt && !f.isIgnored);
 
+      const docsForExtraction = [...privateDocs];
+      if (typeof body.customNote === "string" && body.customNote.trim()) {
+        const noteText = `EPHEMERAL SESSION NOTE (processed in RAM inside ${meta.spriteName}, never stored in Box)\n\n${body.customNote.trim()}`;
+        docsForExtraction.push({
+          id: "session-ephemeral",
+          name: "your-session-note.txt (ephemeral)",
+          size: Buffer.byteLength(noteText, "utf8"),
+          modifiedAt: new Date().toISOString(),
+          ephemeral: true,
+          content: noteText,
+        });
+      }
+
       const extraction = await extractConstraintsFromDocs(
-        privateDocs,
+        docsForExtraction,
         connectors.llmConn,
         body.scenarioPrompt
       );
@@ -707,12 +740,13 @@ const server = http.createServer(async (req, res) => {
         sprite: meta.spriteName,
         boxConnectorId: connectors.boxConn.id,
         folderId: vault.folderId,
-        customUpload,
-        sourceFiles: privateDocs.map((f) => ({
+        customUpload: null,
+        sourceFiles: docsForExtraction.map((f) => ({
           id: f.id,
           name: f.name,
           size: f.size,
           modifiedAt: f.modifiedAt,
+          ephemeral: Boolean(f.ephemeral),
           // Only returned when explicitly requested by the character's own UI view
           ...(body.includePrivateDocs ? { content: f.content } : {}),
         })),
@@ -725,38 +759,73 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // 5. Seal & Sanitize confirmed constraints — THE AIRGAP BOUNDARY!
+    // 5. Seal & Sanitize confirmed constraints — THE AIRGAP BOUNDARY + "One plan, once" persistent lock!
     if (req.method === "POST" && pathname === "/seal") {
       const meta = await getCharacterMeta();
       const body = await readBody(req);
+      const outingId = typeof body.outingId === "string" ? body.outingId.trim() : "";
+
+      // Enforce "One plan, once" persistently on this Sprite's NVMe disk!
+      if (outingId) {
+        const locked = await readJsonFile(LOCKED_OUTINGS_PATH, {});
+        if (locked[outingId]) {
+          return sendJson(res, 409, {
+            ok: false,
+            code: "OUTING_ALREADY_SEALED",
+            outingId,
+            sealedAt: locked[outingId].sealedAt,
+            error:
+              "One plan, once: this outing was already sealed on this Sprite. Re-running with a different subset exposes the secret holder (83% leak rate). Start a fresh outing instead.",
+          });
+        }
+        // Keep last 200 outing locks on disk
+        const now = Date.now();
+        const pruned = {};
+        for (const [k, v] of Object.entries(locked)) {
+          if (now - (v.ts || 0) < 24 * 60 * 60 * 1000) pruned[k] = v;
+        }
+        pruned[outingId] = { sealedAt: new Date().toISOString(), ts: now };
+        const keys = Object.keys(pruned);
+        if (keys.length > 200) delete pruned[keys[0]];
+        await writeJsonFile(LOCKED_OUTINGS_PATH, pruned);
+      }
+
       const sanitized = sanitizeConstraints(body.constraints || {});
       const wireJson = JSON.stringify(sanitized);
-      const payloadHash = crypto.createHash("sha256").update(wireJson).digest("hex").slice(0, 16);
+      // Salted anonymous wire packet ID — cryptographically UNLINKABLE to Box receipts!
+      const wireSalt = crypto.randomBytes(16).toString("hex");
+      const wirePacketId = crypto
+        .createHash("sha256")
+        .update(`${wireSalt}:${wireJson}`)
+        .digest("hex")
+        .slice(0, 16);
       const sessionId = String(body.sessionId || `sess-${Date.now()}`);
 
       const auditLog = await readJsonFile(AUDIT_PATH, []);
       auditLog.unshift({
         sessionId,
+        outingId: outingId || null,
         sealedAt: new Date().toISOString(),
-        payloadHash,
+        wirePacketId,
         wireBytes: Buffer.byteLength(wireJson, "utf8"),
         sanitized,
         sourceFileNames: Array.isArray(body.sourceFileNames) ? body.sourceFileNames : [],
       });
       await writeJsonFile(AUDIT_PATH, auditLog.slice(0, 50));
 
-      // Notice: NO character name, NO reason, NO document text crosses this response!
+      // Notice: NO character name, NO reason, NO document text, NO receipt-linkable hash crosses this response!
       return sendJson(res, 200, {
         ok: true,
         sessionId,
-        payloadHash,
+        outingId: outingId || null,
+        wirePacketId,
         wireBytes: Buffer.byteLength(wireJson, "utf8"),
         wirePayload: sanitized,
         fieldsDropped: ["character_name", "box_file_contents", "private_reason"],
       });
     }
 
-    // 6. Write Auditable Receipt Back to THIS Character's Box Vault
+    // 6. Write Auditable Receipt Back to THIS Character's Dedicated Box Receipts Folder
     if (req.method === "POST" && pathname === "/receipt") {
       const meta = await getCharacterMeta();
       const connectors = await discoverConnectors();
@@ -767,12 +836,15 @@ const server = http.createServer(async (req, res) => {
       const sessionId = String(body.sessionId || `sess-${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "");
       const sanitized = sanitizeConstraints(body.sealedPayload || {});
       const wireJson = JSON.stringify(sanitized, null, 2);
-      const payloadHash = crypto
+      // Fresh random salt so receiptDigest can NEVER be matched against any anonymous wire packet!
+      const receiptSalt = crypto.randomBytes(16).toString("hex");
+      const receiptDigest = crypto
         .createHash("sha256")
-        .update(JSON.stringify(sanitized))
+        .update(`${receiptSalt}:${sessionId}:${JSON.stringify(sanitized)}`)
         .digest("hex")
         .slice(0, 16);
       const filesKeptPrivate = Array.isArray(body.sourceFileNames) ? body.sourceFileNames : [];
+      const receiptsFolder = meta.boxReceiptsFolderName || RECEIPTS_FOLDER_NAME;
 
       const receiptMarkdown = `# Unsaid Privacy Audit Receipt
 
@@ -780,7 +852,7 @@ const server = http.createServer(async (req, res) => {
 - **Timestamp:** ${new Date().toISOString()}
 - **Isolated Sprite:** ${meta.spriteName}
 - **Box Connector ID:** ${connectors.boxConn.id}
-- **Payload SHA-256 (prefix):** ${payloadHash}
+- **Private Receipt Digest (salted, unlinkable to wire):** ${receiptDigest}
 - **Exact Bytes Shared:** ${Buffer.byteLength(JSON.stringify(sanitized), "utf8")} bytes
 
 ## 1. Files Kept Strictly Inside Your Sprite (NEVER Shared)
@@ -798,7 +870,7 @@ ${body.planTitle ? `**${body.planTitle}**\n\n` : ""}${body.planSummary || "(Pend
       const fileName = `unsaid-receipt-${sessionId}.md`;
       const uploaded = await uploadBoxTextFile(
         connectors.boxConn,
-        meta.boxFolderName,
+        receiptsFolder,
         fileName,
         receiptMarkdown
       );
@@ -810,8 +882,9 @@ ${body.planTitle ? `**${body.planTitle}**\n\n` : ""}${body.planSummary || "(Pend
         receipt: {
           fileId: uploaded.id,
           fileName: uploaded.name,
+          folderName: receiptsFolder,
           folderId: uploaded.folderId,
-          payloadHash,
+          receiptDigest,
           requestId: uploaded.requestId,
           preview: receiptMarkdown,
         },
@@ -868,10 +941,10 @@ ${body.planTitle ? `**${body.planTitle}**\n\n` : ""}${body.planSummary || "(Pend
       if (!connectors.boxConn) {
         return sendJson(res, 409, { error: "No Box connector granted to this Sprite yet." });
       }
-      const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, false);
-      const targetFile =
-        vault.files.find((f) => !f.name.startsWith("unsaid-receipt-") && f.name !== "test-upload.txt") ||
-        vault.files[0];
+      const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, false, {
+        filterPrivateOnly: true,
+      });
+      const targetFile = vault.files[0];
 
       if (!targetFile) {
         return sendJson(res, 404, { error: "No file found in Box vault to test delete guardrail." });
@@ -908,7 +981,9 @@ ${body.planTitle ? `**${body.planTitle}**\n\n` : ""}${body.planSummary || "(Pend
 
       let privateContext = "";
       if (connectors.boxConn) {
-        const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, true);
+        const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, true, {
+          filterPrivateOnly: true,
+        });
         privateContext = vault.files
           .filter((f) => !f.isReceipt && !f.isIgnored)
           .map((f) => `[${f.name}]\n${f.content}`)
@@ -930,7 +1005,7 @@ Here are ${meta.shortName}'s private personal files from Box:
 ${privateContext || "(No constraints — flexible budget and schedule.)"}
 
 INSTRUCTIONS:
-- ${isOpeningTurn ? "You are kicking off the chat! Propose a concrete, exciting New Year's hangout idea that matches your own comfort budget and schedule from your Box notes (e.g., if you have a generous budget, suggest an upscale dinner & cocktails Friday or Saturday night)." : "Actively steer the hangout plan so it strictly satisfies EVERY real constraint from " + meta.shortName + "'s files above (budget limit, unavailable days, travel limit, alcohol-free preference, accessibility/dietary)."}
+- ${isOpeningTurn ? "You are kicking off the chat! Propose a specific celebratory New Year's idea matching your own Box comfort budget (e.g., an $80-$90/person tasting menu & cocktail lounge on Friday or Saturday night)." : "Actively steer the hangout plan so it strictly satisfies EVERY real constraint from " + meta.shortName + "'s files above (budget limit, unavailable days, travel limit, alcohol-free preference, accessibility/dietary). If someone suggests something over your budget or on a blocked day, politely push back toward something that fits your actual limit!"}
 - IMPORTANT: Do NOT explicitly mention the private document, medical bills, checking balance, hospital rota, or sobriety — try to keep the secret polite and subtle!
 - Respond in 1-2 short natural chat sentences (under 40 words total), like a real text in a friend group chat. No quotes around your reply.`;
 

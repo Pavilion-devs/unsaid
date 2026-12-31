@@ -89,7 +89,10 @@ export function mount(root) {
           text: "Zero credentials on Sprite disk: Box OAuth tokens and the Google Gemini API key stay inside Fly's Connector Gateway (secretsInEnv = 0).",
         }),
         h("li", {
-          text: "Verifiable Box audit trail: After every plan, each Sprite uploads unsaid-receipt-<session>.md straight back into its owner's Box vault with the exact bytes shared and SHA-256 hash.",
+          text: "Unlinkable salted hashes & 409 rerun lock: Wire packets and Box receipts use separate random-salted SHA-256 IDs so nobody can match a receipt back to a wire packet, and each Sprite locks every outingId on NVMe disk (HTTP 409 on duplicate re-runs) to stop differencing attacks.",
+        }),
+        h("li", {
+          text: "Dedicated Box audit folder: After every plan, each Sprite uploads unsaid-receipt-<session>.md into a separate Unsaid-Audit-Receipts/ folder in its owner's Box account so audit receipts never crowd out private notes.",
         }),
         h("li", {
           text: "Scales from 3 to 4+ Sprites in one edit: This build runs inside Fly's 3-Sprite Free cap and scales to 4+ friends by adding one character entry to config/characters.json.",

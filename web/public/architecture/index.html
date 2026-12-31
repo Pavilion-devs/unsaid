@@ -96,9 +96,10 @@
         <h2>Why this architecture stops leaks that prompts cannot</h2>
         <ul>
           <li><strong>Hardware &amp; gateway boundary:</strong> Even if one Sprite is prompt-injected, Fly's gateway enforces <code>HTTP 403</code> on both cross-tenant Box reads (<code>sprite name must start with 'unsaid-maya'</code>) and destructive <code>DELETE</code> calls on its own vault.</li>
-          <li><strong>Deterministic merge before LLM:</strong> Individual constraint tuples are shuffled and intersected in pure JavaScript (<code>lib/unsaid-core.mjs</code>) so the plan-writing model never sees who needed what.</li>
+          <li><strong>Unlinkable salted hashes &amp; one-plan-once lock:</strong> Each Sprite stamps its anonymous wire packet with a fresh random-salt <code>wirePacketId</code> and its Box receipt with a separate random-salt <code>receiptDigest</code>, so receipts can never be correlated back to wire packets. Each Sprite also locks every <code>outingId</code> on NVMe disk and returns <code>HTTP 409</code> on duplicate re-runs to block differencing attacks.</li>
+          <li><strong>Deterministic merge &amp; conflict guard:</strong> Individual constraint tuples are shuffled and intersected in pure JavaScript (<code>lib/unsaid-core.mjs</code>) so the plan-writing model never sees who needed what — and if all 3 days are blocked, Unsaid returns an anonymous conflict instead of forcing an impossible day.</li>
           <li><strong>Stateless serverless reveal:</strong> Hidden Box truths for the deduction game are sealed in an AES-256-GCM <code>revealToken</code>, preventing DevTools spoilers and running cleanly on Vercel with no database.</li>
-          <li><strong>Auditable Box trail:</strong> Every published session uploads <code>unsaid-receipt-&lt;session&gt;.md</code> directly back into each friend's own Box vault with exact shared bytes and SHA-256 hash.</li>
+          <li><strong>Dedicated Box audit folder:</strong> Every published session uploads <code>unsaid-receipt-&lt;session&gt;.md</code> into a separate <code>Unsaid-Audit-Receipts/</code> folder inside each friend's Box account so receipts never crowd out private vault notes.</li>
         </ul>
       </section>
     </main>
