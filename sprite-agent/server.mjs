@@ -265,26 +265,43 @@ async function callLlmViaConnector(llmConn, systemPrompt, userPrompt, { jsonMode
   const provider = llmConn.provider;
 
   if (provider === "gemini") {
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const url = `${base}/v1beta/models/${model}:generateContent`;
-    const body = {
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: jsonMode ? 0.1 : 0.7,
-        ...(jsonMode ? { responseMimeType: "application/json" } : {}),
-      },
-    };
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const text = await res.text();
-    if (!res.ok) throw new Error(`Gemini connector HTTP ${res.status}: ${text.slice(0, 300)}`);
-    const data = JSON.parse(text);
-    const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    return { text: out.trim(), provider, model, requestId: res.headers.get("x-sprites-request-id") };
+    const models = [
+      process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+    ];
+    let lastErr = null;
+    for (let attempt = 0; attempt < models.length; attempt++) {
+      const model = models[attempt];
+      const url = `${base}/v1beta/models/${model}:generateContent`;
+      const body = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: jsonMode ? 0.1 : 0.7,
+          ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+        },
+      };
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+      if (res.ok) {
+        const data = JSON.parse(text);
+        const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+        return { text: out.trim(), provider, model, requestId: res.headers.get("x-sprites-request-id") };
+      }
+      lastErr = `Gemini connector HTTP ${res.status} (${model}): ${text.slice(0, 300)}`;
+      if (res.status === 503 || res.status === 429 || res.status === 500 || res.status === 404) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
+      }
+      break;
+    }
+    throw new Error(lastErr || "Gemini connector failed");
   }
 
   if (provider === "anthropic" || provider === "claude") {

@@ -1153,6 +1153,7 @@ export function mount(root) {
             try {
               state.revealResult = await api.revealGame(
                 state.planResult.sessionId,
+                state.planResult.revealToken,
                 state.guesses.budgetGuess,
                 state.guesses.scheduleGuess,
                 state.guesses.reasonGuess

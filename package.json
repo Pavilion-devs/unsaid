@@ -1,0 +1,14 @@
+{
+  "name": "unsaid",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node web/server.mjs",
+    "deploy:sprites": "node scripts/deploy-sprites.mjs",
+    "seed:box": "node scripts/seed-box.mjs"
+  }
+}

@@ -26,9 +26,10 @@ export const api = {
       confirmedConstraints,
       sourceFileNames,
     }),
-  revealGame: (sessionId, budgetGuess, scheduleGuess, reasonGuess) =>
+  revealGame: (sessionId, revealToken, budgetGuess, scheduleGuess, reasonGuess) =>
     request("POST", "/api/game/reveal", {
       sessionId,
+      revealToken,
       budgetGuess,
       scheduleGuess,
       reasonGuess,

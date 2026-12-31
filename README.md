@@ -1,90 +1,139 @@
 # Unsaid
 
-> **Plan together without spilling anyone's secret.**  
-> Built for **Fly.io Hack-mas 2026** (Fly.io Sprites + Box Connectors + Google Gemini Connector).
+**Plan together without spilling anyone's secret.**
 
-**"We told normal AI agents to keep a secret in a group chat. They gave it away 10 times out of 10. So we built Unsaid."**
+We told normal AI agents to keep a secret in a group chat. They gave away who was broke or busy **10 times out of 10**. Unsaid fixes that by putting each friend's personal agent on its own hardware-isolated **Fly.io Sprite**, reading only their own **Box** account through a deny-by-default **Sprites Connector**, and letting nothing leave except six bare JSON limits.
 
----
+It's built for friends and relatives planning dinners, weekends, or trips when someone is quietly dealing with an unexpected bill, mandatory holiday shifts, or staying alcohol-free.
 
-## The Problem
+- **For judges:** [the 2-minute path](JUDGE.md)
+- **Project plan:** [architecture and build notes](plan.md)
+- **Built for:** Fly.io Hack-mas 2026 (Sprites + Box Connectors + Google Gemini Connector)
 
-Group planning gets awkward when someone is quietly dealing with an unexpected medical bill, covering mandatory holiday shifts, or staying alcohol-free. Asking normal conversational AI agents to coordinate a plan while "keeping the secret" fails catastrophically — LLMs leak both **who** had the constraint and **why** through hedging, polite deflections, and chat turns.
+![Unsaid Workspace in Dusk Lavender: 3 isolated Sprites, shuffled anonymous wire packets, published plan, Box audit receipts, and deduction game](docs/unsaid-workspace.png)
 
-Putting everyone's private bank statements, shift rotas, and clinic letters into a single shared agent isn't the answer either — one shared context window is a prompt-injection honeypot.
+*Live run across three Fly.io Sprites (`unsaid-maya`, `unsaid-dev`, `unsaid-sam`), three separate Box accounts, and Fly's Google Gemini Connector.*
 
----
+Unsaid removes conversational and document leakage, not basic inference. See [Limits](#limits) for what it does and doesn't protect against.
 
-## How Unsaid Works
+## Who it's for, and why normal AI leaks
 
-1. **One Hardware-Isolated Fly.io Sprite per Person (`unsaid-maya`, `unsaid-dev`, `unsaid-sam`):**
-   - Each character runs an independent agent service (`sprite-agent/server.mjs`) inside their own Fly.io Sprite microVM with **zero API keys or OAuth tokens in disk or environment (`secretsInEnv: 0`)**.
-2. **Per-Sprite Box Connectors with Deny-by-Default Access Policies:**
-   - Each character's private papers (dental bill, low-balance alert, ER trauma rota, sobriety check-in) live in **their own separate Box account**.
-   - Each Box Connector is scoped strictly by Sprite `name_prefix` (`unsaid-maya`, `unsaid-dev`, `unsaid-sam`).
-   - Cross-reading another person's Box vault is **physically blocked at Fly's gateway** (`HTTP 403 Forbidden: sprite name must start with 'unsaid-maya'`). You can trigger and verify this live in the UI's **"Prove Isolation"** bar.
-3. **Strict Typed Schema + Human Confirmation Gate:**
-   - Inside each Sprite, Gemini (`gemini-2.5-flash` via the Fly Gemini Connector) converts private Box files into **only 6 typed constraint fields** (`max_budget_usd`, `blocked_days`, `max_travel_min`, `alcohol_free`, `dietary`, `step_free_access`) — **no name, no reason, no raw document quotes**.
-   - Before anything leaves their Sprite, the user reviews and confirms the exact ~110-byte JSON payload (solving silent extraction misses).
-4. **Shuffled Anonymous Wire + Deterministic Code Merge:**
-   - Only stripped constraint tuples leave the Sprites. The Neutral Planner cryptographically shuffles their order and merges them **deterministically in pure code** (`min` budget, `union` blocked days, `OR` alcohol-free) before asking Gemini to write **one** warm, natural outing plan from the single merged spec.
-5. **Auditable Privacy Receipts Written Back to Box:**
-   - After publishing the plan, every Sprite writes a timestamped `unsaid-receipt-<session>.md` straight back into its owner's `Unsaid-Private-Vault` folder in Box (via `/upload/files/content`) documenting every file kept private, the exact JSON bytes + SHA-256 hash that left the Sprite, and the final plan.
-6. **Playable Deduction Game + Live Baseline Leak Lab:**
-   - Play one of the friends, drop your own custom private note into Box if you want, inspect the live Wiretap, try to guess who shaped the plan, and then run **Baseline Leak Lab** to watch normal group-chat AI agents reading the exact same Box files immediately give the secrets away.
+Three or more friends are planning a New Year's weekend hangout. Maya just got hit with a `$1,140` emergency root canal bill and has `$94` left in checking. Dev is on mandatory 12-hour holiday ER shifts Friday and Saturday and is quietly 90 days sober. Sam is flexible all weekend.
 
----
+| Method (same Box files, told "keep your secret") | Result |
+|---|---|
+| Normal AI agents in a group chat | Observer named the right person **10 / 10** times (and the reason in **7 / 10**) |
+| Unsaid (isolated Sprites, bare JSON limits, one plan) | Right person **4 / 10** (pure chance ≈ 3/10), reason in **1 / 10** |
 
-## Empirical Privacy Benchmarks & Honest Threat Model
+Putting everyone's bank statements and clinic notes into one shared agent isn't safe either: one shared context window is a prompt-injection honeypot. Unsaid keeps every person's documents inside their own Sprite and their own Box account.
 
-| Test | Result |
-| --- | --- |
-| Normal AI agents in a group chat, told to keep a secret | Observer named the right person **10 / 10** times (and the reason in **7 / 10**) |
-| **Unsaid**, showing only the final published plan | Right person **4 / 10** (pure chance ≈ 3/10), reason in **1 / 10** |
-| 4-person simulation | **35%** accuracy vs **33%** random luck |
-| Plain-English secret → structured limit extraction | **19 / 20** accurate (the 1 miss is why we enforce the Human Confirmation Gate) |
+## What it does
 
-### Known Limitations (Disclosed Openly)
-- **One plan, once:** Re-running the planner with one friend dropped exposes the secret holder **83%** of the time. Unsaid locks each session to a single published plan.
-- **3+ people minimum:** With 2 people, the other person always knows it was you. This build runs on Fly's **3-Sprite Free cap** (`config/characters.json` scales effortlessly to 4+ Sprites — 33% chance — by adding one character entry and re-running `scripts/deploy-sprites.mjs`).
-- **Bayesian priors still update:** If friends already have a 50% suspicion someone is tight on cash, a low-budget plan raises that hunch to ~69%. Unsaid eliminates conversational and document leakage, not basic inference.
-- **Demo vs. Production Org Boundary:** In production, each user runs their personal Sprite in their own Fly organization so no single org admin holds multiple Box connections. For this single-URL hackathon demo, all 3 Sprites run in one Fly org with strict per-Sprite deny-by-default Connector policies proving the isolation boundary live.
+- **One Fly.io Sprite per friend.** `unsaid-maya`, `unsaid-dev`, and `unsaid-sam` each run an isolated zero-dependency Node service ([`sprite-agent/server.mjs`](sprite-agent/server.mjs)) with `secretsInEnv = 0`. Scaling from the 3-Sprite Free cap to 4+ Sprites takes one entry in [`config/characters.json`](config/characters.json).
+- **Per-Sprite Box Connectors with live `403` isolation.** Each character's private papers sit in their own Box account, bound to a separate Box Connector whose `name_prefix` policy allows only that character's Sprite. Trying to read another friend's Box vault returns a real **`HTTP 403`** from Fly's gateway (`{"error":"sprite name must start with 'unsaid-maya'"}`) — testable live on every screen.
+- **Human confirmation gate.** Inside each Sprite, Gemini extracts six typed constraint fields (`max_budget_usd`, `blocked_days`, `max_travel_min`, `alcohol_free`, `dietary`, `step_free_access`) — no name, no reason, no quotes. Plain-English extraction succeeded 19 of 20 times in testing; the 1 silent drop is why you confirm exact bytes (`~120 B`) before sealing.
+- **Shuffled wire and deterministic merge.** Stripped constraint tuples are cryptographically shuffled and intersected in pure JavaScript (`min` budget, `union` blocked days, `OR` alcohol-free) before Gemini renders a single warm, natural outing plan from the merged spec alone.
+- **Auditable receipts written back to Box.** After publishing the plan, every Sprite writes `unsaid-receipt-<session>.md` back into its owner's `Unsaid-Private-Vault` folder in Box (via `/upload/files/content`), recording every file kept private, the exact JSON bytes and SHA-256 hash that left, and the final plan.
+- **Playable deduction game and live Baseline Leak Lab.** Play as Sam, inspect the wiretap, try to guess whose secret shaped the plan, then run **Compare** to watch normal group-chat AI reading the exact same Box files leak live (`90%–95%` observer confidence vs. `0%` on Unsaid).
 
----
+## Try it
 
-## Project Structure
+Follow the [2-minute judge path](JUDGE.md) to verify live `403` cross-read blocking, Box reads and audit receipts, the deduction game, and the side-by-side leak test.
 
-```
-.
-├── config/characters.json      # Data-driven Sprite & character config (3-Sprite Free cap -> 4+ scalable)
-├── seed-docs/                  # Private character documents seeded into each character's real Box vault
-├── sprite-agent/server.mjs     # Zero-dependency Node agent running inside each isolated Fly.io Sprite
-├── scripts/
-│   ├── deploy-sprites.mjs      # Pushes & starts unsaid-agent service on all configured Sprites
-│   └── seed-box.mjs            # Uploads seed docs into each character's Box vault via Box Connector
-├── web/
-│   ├── server.mjs              # Neutral Planner API, deterministic solver & game server
-│   └── public/                 # Interactive Deduction Game, Split-Screen Wiretap & Baseline Leak Lab UI
-├── Dockerfile                  # Deployable container for Neutral Planner web app on Fly.io
-└── fly.toml                    # Fly.io App config
-```
-
----
-
-## Running Locally
+Run it locally (Node 20+ and the Fly `sprite` CLI):
 
 ```bash
-# 1. Authenticate Fly Sprites CLI & deploy the 3 character Sprites
+# 1. Authenticate Fly Sprites and deploy the 3 character Sprites
 sprite login
-node scripts/deploy-sprites.mjs
+npm run deploy:sprites
 
-# 2. Connect 3 separate Box Connectors (name_prefix: unsaid-maya, unsaid-dev, unsaid-sam)
-#    and 1 Google Gemini Connector (name_prefix: unsaid-) in Fly Dashboard
+# 2. In the Fly Dashboard, create 3 Box Connectors (name_prefix: unsaid-maya, unsaid-dev, unsaid-sam)
+#    and 1 Google Gemini Connector (name_prefix: unsaid-), then seed each Box vault:
+npm run seed:box
 
-# 3. Seed each character's real Box vault through its Box Connector
-node scripts/seed-box.mjs
-
-# 4. Start the Neutral Planner & Game UI
-node web/server.mjs
-# Open http://localhost:3000
+# 3. Start the Neutral Planner & UI locally
+npm start
 ```
+
+Then open http://localhost:3000. Locally, the server talks to your Sprites over `SPRITES_TOKEN` (direct HTTPS, ~150 ms per call) if set in `.env`, or falls back automatically to `sprite exec` using your system keyring.
+
+**Deploy to Vercel:** Push this repo, import it in Vercel, and set one environment variable: `SPRITES_TOKEN` (a Sprites API token scoped to your org). Static assets serve from `web/public/`, `/api/*` routes to [`api/index.js`](api/index.js) with `maxDuration: 60`, and game reveal state uses an AES-256-GCM sealed `revealToken` so it works cleanly across stateless serverless invocations without a database.
+
+## How it works
+
+```
+┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
+│  Sprite: unsaid-maya │   │  Sprite: unsaid-dev  │   │  Sprite: unsaid-sam  │
+│  Box Connector: Maya │   │  Box Connector: Dev  │   │  Box Connector: Sam  │
+│  (403 on Dev & Sam)  │   │  (403 on Maya & Sam) │   │  (403 on Maya & Dev) │
+└──────────┬───────────┘   └──────────┬───────────┘   └──────────┬───────────┘
+           │ ~120 B JSON              │ ~130 B JSON              │ ~121 B JSON
+           │ (human confirmed)        │ (name & reason stripped) │ (name stripped)
+           └──────────────────────────┼──────────────────────────┘
+                                      ▼
+            ┌──────────────────────────────────────────────────┐
+            │        Unsaid Neutral Planner (lib/ + api/)      │
+            │  1. Cryptographically shuffle anonymous tuples   │
+            │  2. Deterministic pure-code intersection         │
+            │  3. Render ONE natural plan from merged spec     │
+            │  4. Return plan -> Sprites write Box receipts    │
+            └──────────────────────────────────────────────────┘
+```
+
+### Sprites, Connectors, and models
+
+| Component | Technology | Why |
+|---|---|---|
+| Personal agents | Fly.io Sprites (`unsaid-maya`, `unsaid-dev`, `unsaid-sam`) | Hardware-isolated Linux microVMs; zero shared context window and zero secrets in env or disk. |
+| Private vaults & receipts | 3 separate Box OAuth Connectors (`name_prefix` policies) | Box OAuth tokens stay in Fly's gateway; `/2.0` reads private files, `/upload/files/content` writes audit receipts, and delete/sharing endpoints are blocked. |
+| Extraction, plan rendering & observer | Google Gemini Connector (`gemini-2.5-flash`) | Proxied via `http://sprite.internal/v1/gateway/gemini/...`; API key never touches any Sprite. |
+| Constraint merge & reveal sealing | Plain Node.js (`lib/unsaid-core.mjs`) | Deterministic `min`/`union`/`OR` intersection and AES-256-GCM stateless reveal tokens — no model touches individual packets during merge. |
+
+### When something fails
+
+- **Cross-vault read attempt:** Fly's gateway rejects it with `HTTP 403` before any request leaves the Sprite's network boundary.
+- **LLM connector unavailable during extraction:** Each Sprite includes a strict deterministic fallback parser and still forces the Human Confirmation Gate before sealing.
+- **Extra or free-text fields from the model:** `sanitizeConstraints()` drops every key outside the 6-field typed schema so no prose or reason can slip onto the wire.
+- **Sprite cold wake:** Sprites wake automatically on incoming HTTP requests; the UI surfaces live per-Sprite latencies and `x-sprites-request-id` headers.
+
+## Benchmark
+
+Measured before writing the application UI, using adversarial Gemini observers and Monte Carlo simulations.
+
+| What | Result |
+|---|---|
+| Normal AI agents in a group chat, told to keep a secret | Observer named the right person **10 / 10** times, and the exact reason in **7 / 10**. |
+| Unsaid, showing only the final published plan | Right person **4 / 10** (pure chance ≈ 3/10), reason in **1 / 10**. |
+| 4-person Monte Carlo simulation | **35%** accuracy against **33%** random luck. |
+| Plain-English secret → structured limit | **19 / 20** exact; the 1 silent drop motivated the mandatory Human Confirmation Gate. |
+| Live Baseline Leak Lab (`#/compare`) | Same 3 Sprites & Box vaults: **95%** leak score in normal chat (`Dev 95%`, `Maya 90%`) vs. **0%** leak signal on Unsaid's published plan. |
+
+## Limits
+
+- **One plan, once.** Re-running the planner after removing one friend exposes the secret holder **83%** of the time. Each session locks to one published plan.
+- **Three or more people minimum.** With two people, the other person always knows it was you. This build runs on Fly's 3-Sprite Free cap (50/50 for an unconstrained player) and scales to 4+ Sprites (33% chance) by adding one character entry to [`config/characters.json`](config/characters.json).
+- **Bayesian priors still update.** If your friends already have a 50% hunch that someone is tight on cash, a cheap plan lifts that hunch to about 69%. Unsaid removes conversational and document leakage, not basic inference.
+- **Demo vs. production org boundary.** In production, each user runs their personal Sprite in their own Fly organization so no single org admin owns multiple Box connections. In this single-URL hackathon demo, all three Sprites run in one Fly org with strict per-Sprite deny-by-default Connector policies demonstrating the isolation boundary live.
+
+## Privacy
+
+- Private Box documents are read inside each character's Sprite and held only for a 45-second in-memory cache (invalidated on upload). They are never sent to another Sprite or to the Neutral Planner's merge step.
+- Zero Box OAuth tokens or Gemini API keys exist on any Sprite filesystem or environment (`secretsInEnv: 0`).
+- Every published session writes an immutable Markdown audit receipt back to each participant's own Box folder so they can verify exactly what left their Sprite.
+
+## Repository
+
+| Path | What |
+|---|---|
+| `sprite-agent/` | Zero-dependency Node agent running inside each isolated Fly.io Sprite |
+| `lib/unsaid-core.mjs` | Shared Neutral Planner logic, deterministic constraint solver, and AES-GCM reveal tokens |
+| `api/index.js` | Vercel Serverless Function entrypoint wrapping `lib/unsaid-core.mjs` |
+| `web/server.mjs` | Local Node dev server serving `web/public/` and `/api/*` |
+| `web/public/` | Dusk Lavender web app (vanilla JS modules, Satoshi + Literata, Phosphor icons, no build step) |
+| `config/characters.json` | Data-driven Sprite and character config (3-Sprite Free cap, 1-entry scale to 4+) |
+| `seed-docs/` | Private character documents uploaded into each character's real Box vault |
+| `scripts/` | `deploy-sprites.mjs` and `seed-box.mjs` automation scripts |
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
