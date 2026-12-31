@@ -13,6 +13,11 @@ router.register("workspace", workspaceScreen);
 router.register("compare", compareScreen);
 router.register("benchmark", benchmarkScreen);
 router.register("how", howtoScreen);
+router.register("architecture", {
+  mount() {
+    location.replace("/architecture/");
+  },
+});
 
 export function updateTopbar() {
   const chip = $("#mode-chip");

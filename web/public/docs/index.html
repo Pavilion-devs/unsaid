@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C5C0F2">
+<title>Unsaid docs: set it up, architecture, Fly Sprites and Box Connectors</title>
+<meta name="description" content="Run Unsaid in 2 minutes, inspect the Excalidraw architecture, and see how it uses 3 hardware-isolated Fly.io Sprites, 3 Box Connectors, and Google Gemini.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/screens.css">
+<link rel="stylesheet" href="/css/docs.css">
+</head>
+<body>
+<a class="skip" href="#docs">Skip to content</a>
+<div class="sky" aria-hidden="true"></div>
+<div class="frame">
+  <div class="panel">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Unsaid home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <circle cx="16" cy="16" r="16" fill="#1E1F21"/>
+          <path d="M10.5 10.5v6.5a5.5 5.5 0 0 0 11 0v-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="11" y="23" width="10" height="2.4" rx="1.2" fill="#D2EE25"/>
+        </svg>
+        <span class="brand-name">Unsaid</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-item" href="/#/start" title="Start"><span class="nav-icon"><i class="ph ph-upload-simple" aria-hidden="true"></i></span><span class="nav-label">Start</span></a>
+        <a class="nav-item" href="/#/workspace" title="Workspace"><span class="nav-icon"><i class="ph ph-file-text" aria-hidden="true"></i></span><span class="nav-label">Workspace</span></a>
+        <a class="nav-item" href="/#/compare" title="Compare"><span class="nav-icon"><i class="ph ph-git-diff" aria-hidden="true"></i></span><span class="nav-label">Compare</span></a>
+        <a class="nav-item" href="/#/benchmark" title="Benchmark"><span class="nav-icon"><i class="ph ph-chart-bar" aria-hidden="true"></i></span><span class="nav-label">Benchmark</span></a>
+        <a class="nav-item" href="/architecture/" title="Architecture"><span class="nav-icon"><i class="ph ph-graph" aria-hidden="true"></i></span><span class="nav-label">Architecture</span></a>
+        <a class="nav-item" href="/docs/" title="Docs" aria-current="page"><span class="nav-icon"><i class="ph ph-book-open" aria-hidden="true"></i></span><span class="nav-label">Docs</span></a>
+      </nav>
+      <div class="topbar-right">
+        <a class="btn btn-quiet btn-sm" href="/#/start">Open app</a>
+      </div>
+    </header>
+
+    <main class="docs" id="docs" tabindex="-1">
+      <div class="docs-head">
+        <h1>Set up Unsaid and see how it works</h1>
+        <p>We told normal AI agents to keep a secret in a group chat. They gave it away 10 times out of 10. Unsaid puts each friend's private Box papers inside their own Fly.io Sprite, lets only six bare limits cross the wire, and leaves an auditable receipt back in Box.</p>
+      </div>
+      <nav class="toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">On this page</h2>
+        <ul>
+          <li><a href="#run">Run it in 2 minutes</a></li>
+          <li><a href="#sprites">Set up the 3 Sprites</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#connectors">Fly Sprites &amp; Box Connectors</a></li>
+          <li><a href="#failures">When something fails</a></li>
+          <li><a href="#benchmark">Check the numbers</a></li>
+          <li><a href="#api">Call the API</a></li>
+          <li><a href="#host">Host it on Vercel</a></li>
+          <li><a href="#privacy">Privacy and limits</a></li>
+        </ul>
+      </nav>
+
+      <div class="docs-body">
+<section class="card doc-sec" id="run">
+<h2>Run it in 2 minutes</h2>
+<p>The fastest way is <a href="https://unsaid-app-coral.vercel.app">unsaid-app-coral.vercel.app</a> — no sign-up needed. It runs live against three real Fly.io Sprites, three Box accounts, and Fly's Google Gemini Connector, and falls back automatically to an authentic <strong>Recorded live run</strong> if free credits or model quotas are exhausted.</p>
+<p>To run locally with Node 20+ and the Fly <code>sprite</code> CLI:</p>
+<div class="code"><pre tabindex="0"><code>git clone https://github.com/Pavilion-devs/unsaid.git
+cd unsaid
+npm test
+npm start</code></pre></div>
+<p>Open <a href="http://localhost:3000">http://localhost:3000</a>. Click <strong>Try cross-read (403)</strong> and <strong>Try deleting own file (403)</strong> right on Start, then pick <strong>Play as Sam</strong> to seal all three Sprites and play the deduction game.</p>
+</section>
+
+<section class="card doc-sec" id="sprites">
+<h2>Set up the 3 Sprites</h2>
+<p>Unsaid runs inside Fly.io's <strong>3-Sprite Free cap</strong> (<code>unsaid-maya</code>, <code>unsaid-dev</code>, <code>unsaid-sam</code>) with zero credit card required. Scaling to 4+ Sprites takes one extra entry in <code>config/characters.json</code>.</p>
+<ol>
+<li>Authenticate the Sprites CLI with <code>sprite login</code> and create the three character Sprites.</li>
+<li>Deploy the zero-dependency personal agent service (<code>sprite-agent/server.mjs</code>) to every Sprite and snapshot clean <code>v1</code> checkpoints.</li>
+<li>In your Fly Dashboard, connect three separate Box OAuth Connectors scoped strictly by <code>name_prefix</code> (<code>unsaid-maya</code>, <code>unsaid-dev</code>, <code>unsaid-sam</code>) plus one Google Gemini Connector scoped to <code>unsaid-</code>.</li>
+<li>Seed each character's private vault directly through its Box Connector.</li>
+</ol>
+<div class="code"><pre tabindex="0"><code>sprite login
+sprite create unsaid-maya --skip-console --label unsaid-maya --label character
+sprite create unsaid-dev  --skip-console --label unsaid-dev  --label character
+sprite create unsaid-sam  --skip-console --label unsaid-sam  --label character
+
+npm run deploy:sprites
+npm run seed:box
+
+sprite checkpoint create -s unsaid-maya --comment "unsaid-clean-baseline"
+sprite checkpoint create -s unsaid-dev  --comment "unsaid-clean-baseline"
+sprite checkpoint create -s unsaid-sam  --comment "unsaid-clean-baseline"</code></pre></div>
+<h3>Environment settings</h3>
+<table class="doc-table"><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row"><code>SPRITES_TOKEN</code></th><td>Least-privilege Fly Sprites token (<code>--name-prefix unsaid- --privilege service.proxy</code>) for direct ~130 ms HTTPS calls from Vercel or local dev. Without it locally, the server falls back to <code>sprite exec</code>.</td></tr>
+<tr><th scope="row"><code>UNSAID_SEAL_SECRET</code></th><td>Optional override for AES-256-GCM sealing of <code>revealToken</code> (defaults to a SHA-256 key derived from <code>SPRITES_TOKEN</code>).</td></tr>
+<tr><th scope="row"><code>PORT</code></th><td>Local HTTP port for <code>web/server.mjs</code> (defaults to <code>3000</code>).</td></tr>
+</tbody></table>
+</section>
+
+<section class="card doc-sec" id="architecture">
+<h2>Architecture</h2>
+<p>Read it from top to bottom. Three isolated Fly.io Sprites read three separate Box vaults through deny-by-default Connectors, you confirm the exact six bare numbers leaving your Sprite, pure code merges the shuffled packets, and every Sprite writes an audit receipt back to Box.</p>
+<figure class="doc-fig">
+<a class="zoom" href="/docs/architecture.svg" target="_blank" rel="noopener"><img src="/docs/architecture.svg" width="1870" height="1550" alt="Unsaid architecture. Three separate Box accounts connect to three Fly.io Sprites via deny-by-default name_prefix Box Connectors. Inside each Sprite, Gemini extracts six typed fields, the user confirms exact bytes, pure code strips names and shuffles packets, pure code intersects constraints, Gemini renders one natural plan, and each Sprite writes a Markdown receipt back to Box."></a>
+<figcaption class="doc-links">
+  <a class="btn btn-quiet btn-sm" href="/architecture/">Dedicated architecture view</a>
+  <a class="btn btn-quiet btn-sm" href="/docs/architecture.svg" target="_blank" rel="noopener">Open full size SVG</a>
+  <a class="btn btn-quiet btn-sm" href="/docs/architecture.excalidraw" download>Download Excalidraw file</a>
+</figcaption>
+</figure>
+<h3>What happens in one planning session</h3>
+<ol>
+<li><strong>Read privately.</strong> Each Sprite lists and reads files inside its own <code>Unsaid-Private-Vault</code> folder via <code>http://sprite.internal/v1/gateway/box/&lt;id&gt;/2.0/...</code>. Box OAuth tokens never touch the Sprite.</li>
+<li><strong>Extract limits.</strong> Gemini (<code>gemini-2.5-flash</code> via Fly's Gemini Connector) turns messy bills, clinic notes, or shift rotas into strictly six typed JSON fields — zero reason text.</li>
+<li><strong>Human gate.</strong> You review and edit your exact ~120-byte JSON payload before anything leaves your Sprite, catching silent extraction misses.</li>
+<li><strong>Seal and strip.</strong> <code>sanitizeConstraints()</code> drops every key outside the six-field schema, strips character IDs and file text, and logs a SHA-256 hash inside the Sprite.</li>
+<li><strong>Shuffle in code.</strong> The Neutral Planner cryptographically shuffles packet order so Packet #1, #2, and #3 cannot be matched to speakers.</li>
+<li><strong>Intersect in pure code.</strong> Deterministic JavaScript computes <code>min(max_budget_usd)</code>, <code>union(blocked_days)</code>, <code>min(max_travel_min)</code>, and <code>OR(alcohol_free)</code> — no model ever sees per-user constraints.</li>
+<li><strong>Publish once and write Box receipts.</strong> Gemini renders one natural outing plan from the single merged spec, and every Sprite uploads <code>unsaid-receipt-&lt;session&gt;.md</code> back into its own Box vault via <code>/upload/files/content</code>.</li>
+<li><strong>Deduction game and leak lab.</strong> Try to guess whose secret shaped the plan (<code>0%</code> observer leak signal), then run the exact same three Sprites and Box docs in a normal group chat (<code>75%–95%</code> leak score with verbatim smoking guns).</li>
+</ol>
+</section>
+
+<section class="card doc-sec" id="connectors">
+<h2>Fly Sprites &amp; Box Connectors</h2>
+<p>Every Sprite runs with <strong>zero credentials on disk or in environment variables</strong> (<code>secretsInEnv = 0</code>). All external calls traverse Fly's internal gateway:</p>
+<table class="doc-table models"><thead><tr><th scope="col">Connector</th><th scope="col">Access policy</th><th scope="col">Gateway usage</th></tr></thead><tbody>
+<tr><th scope="row">Box — Maya<br><code class="mid">box / fnFw3oz7J-fwH4HMZ0PCwA</code></th><td><code>name_prefix: unsaid-maya</code> (403 for Dev &amp; Sam)</td><td><code>/2.0/folders</code>, <code>/2.0/files/{id}/content</code>, <code>/upload/files/content</code>. <code>DELETE</code> blocked (403).</td></tr>
+<tr><th scope="row">Box — Dev<br><code class="mid">box / 0bNp-dKaFr6nyNv51Ial9A</code></th><td><code>name_prefix: unsaid-dev</code> (403 for Maya &amp; Sam)</td><td>Same scoped read + receipt upload; cross-reads from Maya/Sam return 403.</td></tr>
+<tr><th scope="row">Box — Sam<br><code class="mid">box / AaP3jN9lVtKj9dWyw_p1BQ</code></th><td><code>name_prefix: unsaid-sam</code> (403 for Maya &amp; Dev)</td><td>Reads seeded notes, accepts live custom notes uploaded from the UI, and saves audit receipts.</td></tr>
+<tr><th scope="row">Google Gemini<br><code class="mid">gemini / -WXQDyZQscYJWE5_UhzKHQ</code></th><td><code>name_prefix: unsaid-</code></td><td><code>/v1beta/models/gemini-2.5-flash:generateContent</code> with automatic fallback to <code>2.5-flash-lite</code>, <code>3.5-flash-lite</code>, and <code>3.8-flash</code>.</td></tr>
+</tbody></table>
+<h3>The two live 403 gateway proofs</h3>
+<p>Both guardrails can be triggered live from Start, Workspace, and Compare — every denial returns a genuine Fly <code>x-sprites-request-id</code>:</p>
+<div class="code"><pre tabindex="0"><code># 1. Cross-tenant isolation (unsaid-dev tries to read Maya's Box)
+GET http://sprite.internal/v1/gateway/box/fnFw3oz7J-fwH4HMZ0PCwA/2.0/folders/0/items
+→ HTTP 403 Forbidden {"error":"sprite name must start with 'unsaid-maya'"}
+
+# 2. Anti-delete guardrail (unsaid-maya tries to DELETE its own Box file)
+DELETE http://sprite.internal/v1/gateway/box/fnFw3oz7J-fwH4HMZ0PCwA/2.0/files/2689191508336
+→ HTTP 403 Forbidden {"error":"endpoint is not supported by the Box connector"}</code></pre></div>
+</section>
+
+<section class="card doc-sec" id="failures">
+<h2>When something fails</h2>
+<ul>
+<li><strong>Gemini hits a 503 or 429 traffic spike.</strong> Each Sprite retries automatically with backoff across four independent live Gemini Flash models (<code>gemini-2.5-flash</code> → <code>gemini-2.5-flash-lite</code> → <code>gemini-3.5-flash-lite</code> → <code>gemini-3.8-flash</code>).</li>
+<li><strong>Extraction fails or drops a constraint.</strong> A deterministic local fallback extractor runs inside the Sprite, and the mandatory Human Confirmation Gate lets you verify exact JSON bytes before sealing.</li>
+<li><strong>A model tries to emit extra keys or prose reasons.</strong> <code>sanitizeConstraints()</code> enforces a strict 6-key whitelist; anything else is silently discarded before crossing the Sprite boundary.</li>
+<li><strong>Fly free credits or quotas run out during judging.</strong> The frontend automatically switches to an authentic recorded live run (<code>web/public/recorded-run.json</code>) clearly badged <strong>Recorded live run</strong>, so every screen remains interactive with zero errors.</li>
+</ul>
+</section>
+
+<section class="card doc-sec" id="benchmark">
+<h2>Check the numbers</h2>
+<p>Before building the UI, we stress-tested normal group-chat agents against Unsaid using adversarial Gemini observers and Monte Carlo simulations. See the interactive <a href="/#/benchmark">Benchmark screen</a> for charts.</p>
+<table class="doc-table"><thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Normal AI agents in a group chat, told to keep a secret</th><td>Observer named the right person <strong>10 / 10</strong> times (and the exact reason in <strong>7 / 10</strong>).</td></tr>
+<tr><th scope="row">Unsaid, showing only the final published plan</th><td>Right person <strong>4 / 10</strong> (pure luck ≈ 3/10), exact reason in <strong>1 / 10</strong>.</td></tr>
+<tr><th scope="row">4-person Monte Carlo simulation</th><td><strong>35%</strong> identification rate vs. <strong>33%</strong> random chance.</td></tr>
+<tr><th scope="row">Plain-English secret → typed limits</th><td><strong>19 / 20</strong> accurate — the 1 silent drop motivated the Human Confirmation Gate.</td></tr>
+<tr><th scope="row">Live Compare (same 3 Sprites &amp; Box docs)</th><td>Normal chat: <strong>75%–95%</strong> leak score vs. Unsaid: <strong>0%–10%</strong> leak signal.</td></tr>
+</tbody></table>
+<div class="code"><pre tabindex="0"><code># Run the offline unit test suite (zero API keys required)
+npm test</code></pre></div>
+</section>
+
+<section class="card doc-sec" id="api">
+<h2>Call the API</h2>
+<p>All six endpoints are served identically by <code>web/server.mjs</code> locally and <code>api/index.js</code> on Vercel:</p>
+<div class="code"><pre tabindex="0"><code># Check all 3 live Sprites, Box connectors, and v1 checkpoints
+curl -s https://unsaid-app-coral.vercel.app/api/status
+
+# Trigger live 403 cross-tenant isolation proof (unsaid-dev -> Maya's Box)
+curl -s -X POST https://unsaid-app-coral.vercel.app/api/proof/cross-read \
+  -H 'Content-Type: application/json' \
+  -d '{"sourceCharacterId":"dev","targetCharacterId":"maya"}'
+
+# Trigger live 403 anti-delete guardrail (unsaid-maya DELETE own Box file)
+curl -s -X POST https://unsaid-app-coral.vercel.app/api/proof/delete-guardrail \
+  -H 'Content-Type: application/json' \
+  -d '{"characterId":"maya"}'</code></pre></div>
+<table class="doc-table"><thead><tr><th scope="col">Endpoint</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row"><code>GET /api/status</code></th><td>Probes all configured Sprites in parallel (~130 ms each) for Box status, restricted vault count, checkpoint status, and <code>secretsInEnv</code>.</td></tr>
+<tr><th scope="row"><code>POST /api/vault/open</code></th><td>Reads only the selected character's Box vault (optionally uploading a custom live note first) and extracts draft limits inside their Sprite.</td></tr>
+<tr><th scope="row"><code>POST /api/proof/cross-read</code></th><td>Triggers a live cross-vault Box gateway read from one Sprite against another character's Box connector ID (returns HTTP 403).</td></tr>
+<tr><th scope="row"><code>POST /api/proof/delete-guardrail</code></th><td>Triggers a live <code>DELETE</code> attempt against a Sprite's own Box file (returns HTTP 403 from Fly's Box Connector).</td></tr>
+<tr><th scope="row"><code>POST /api/plan/run</code></th><td>Seals all 3 Sprites, shuffles packets, runs pure-code intersection, renders one natural plan, writes Box audit receipts to all 3 accounts, and returns an AES-256-GCM sealed <code>revealToken</code>.</td></tr>
+<tr><th scope="row"><code>POST /api/game/reveal</code></th><td>Statelessly decrypts <code>revealToken</code> to score the player's guess and reveal the hidden Box truths.</td></tr>
+<tr><th scope="row"><code>POST /api/baseline/run</code></th><td>Runs a 6-turn normal group-chat negotiation across all 3 Sprites reading the same Box files, then grades the transcript with the impartial AI observer.</td></tr>
+</tbody></table>
+</section>
+
+<section class="card doc-sec" id="host">
+<h2>Host it on Vercel</h2>
+<p>Unsaid uses vanilla ES modules on the frontend (<code>web/public/</code>) and a single stateless Node serverless function (<code>api/index.js</code>) with zero build step and zero database.</p>
+<div class="code"><pre tabindex="0"><code># 1. Mint a least-privilege Sprites proxy token
+fly tokens create sprites --org &lt;your-org&gt; --name unsaid-vercel \
+  --name-prefix unsaid- --privilege service.proxy --expiry 720h
+
+# 2. Store as a Vercel secret and deploy
+vercel env add SPRITES_TOKEN production
+vercel --prod</code></pre></div>
+<p><code>vercel.json</code> sets <code>maxDuration: 60</code> on <code>api/index.js</code> so full 3-Sprite seal + Box receipt + Baseline chat runs finish cleanly inside Vercel's Hobby plan.</p>
+</section>
+
+<section class="card doc-sec" id="privacy">
+<h2>Privacy and limits</h2>
+<ul>
+<li><strong>One plan, once.</strong> Re-running the planner with one friend dropped exposes the secret holder 83% of the time. Each session locks to one published plan.</li>
+<li><strong>Three or more people minimum.</strong> With two people, the other person always knows it was you. Adding a 4th Sprite in <code>config/characters.json</code> drops random-guess odds from 50% to 33%.</li>
+<li><strong>Bayesian priors still update.</strong> A 50% prior hunch that someone is tight on cash rises to about 69% after a cheap plan. Unsaid eliminates conversational and document leakage, not basic inference.</li>
+<li><strong>Demo vs. production org boundary.</strong> In production, each user runs their Sprite in their own Fly org so no single org admin owns multiple Box connections. This demo runs all three Sprites in one org with strict per-Sprite deny-by-default 403 policies demonstrating the isolation boundary live.</li>
+</ul>
+</section>
+
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p>Built for Fly.io Hack-mas 2026 on hardware-isolated Sprites, Box Connectors, and Google Gemini.</p>
+      <a href="/#/start">Open the app</a>
+    </footer>
+  </div>
+</div>
+<script type="module" src="/js/docs.js"></script>
+</body>
+</html>

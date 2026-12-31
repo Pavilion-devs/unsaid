@@ -37,15 +37,20 @@ async function readBody(req) {
 }
 
 async function serveStatic(res, pathname) {
-  const safePath = pathname === "/" ? "/index.html" : pathname;
-  const resolved = path.resolve(PUBLIC_DIR, `.${safePath}`);
+  let safePath = pathname === "/" ? "/index.html" : pathname;
+  if (safePath.endsWith("/")) safePath += "index.html";
+  let resolved = path.resolve(PUBLIC_DIR, `.${safePath}`);
   if (!resolved.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);
     res.end("Forbidden");
     return;
   }
   try {
-    const stat = await fsp.stat(resolved);
+    let stat = await fsp.stat(resolved);
+    if (stat.isDirectory()) {
+      resolved = path.join(resolved, "index.html");
+      stat = await fsp.stat(resolved);
+    }
     if (!stat.isFile()) throw new Error("Not a file");
     const ext = path.extname(resolved).toLowerCase();
     const content = await fsp.readFile(resolved);

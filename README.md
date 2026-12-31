@@ -7,8 +7,9 @@ We told normal AI agents to keep a secret in a group chat. They gave away who wa
 It's built for friends and relatives planning dinners, weekends, or trips when someone is quietly dealing with an unexpected bill, mandatory holiday shifts, or staying alcohol-free.
 
 - **Live site:** [unsaid-app-coral.vercel.app](https://unsaid-app-coral.vercel.app) (no sign-up needed)
+- **Docs:** [unsaid-app-coral.vercel.app/docs](https://unsaid-app-coral.vercel.app/docs/)
+- **Architecture:** [unsaid-app-coral.vercel.app/architecture](https://unsaid-app-coral.vercel.app/architecture/) (also at [`/docs/#architecture`](https://unsaid-app-coral.vercel.app/docs/#architecture) and editable in [Excalidraw](docs/architecture.excalidraw))
 - **For judges:** [the 2-minute path](JUDGE.md)
-- **Architecture:** [editable Excalidraw diagram](docs/architecture.excalidraw)
 - **Project plan:** [architecture and build notes](plan.md)
 - **Built for:** Fly.io Hack-mas 2026 (Sprites + Box Connectors + Google Gemini Connector)
 
