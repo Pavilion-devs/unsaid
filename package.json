@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node web/server.mjs",
+    "test": "node --test tests/*.test.mjs",
     "deploy:sprites": "node scripts/deploy-sprites.mjs",
     "seed:box": "node scripts/seed-box.mjs"
   }

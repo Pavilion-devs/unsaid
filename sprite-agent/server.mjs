@@ -2,6 +2,10 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const PORT = Number(process.env.PORT || 8080);
 const GATEWAY_BASE = process.env.SPRITE_GATEWAY_BASE || "http://sprite.internal/v1/gateway";
@@ -133,6 +137,31 @@ async function ensureBoxVaultFolder(boxConn, folderName) {
   }
   const created = await createRes.json();
   return created.id;
+}
+
+// Short cache for Sprite checkpoints (via sprite-env checkpoint list)
+let cachedCheckpoints = null;
+async function getSpriteCheckpoints() {
+  if (cachedCheckpoints && Date.now() - cachedCheckpoints.at < 60_000) {
+    return cachedCheckpoints.data;
+  }
+  try {
+    const { stdout } = await execFileAsync("/.sprite/bin/sprite-env", ["checkpoint", "list"], {
+      timeout: 5000,
+    });
+    const parsed = JSON.parse(stdout || "{}");
+    const list = Array.isArray(parsed.checkpoints) ? parsed.checkpoints : [];
+    const latest = list.length ? list[list.length - 1] : null;
+    const data = {
+      count: list.length,
+      latestId: latest?.id || latest?.version_id || null,
+      latestCreatedAt: latest?.create_time || latest?.created_at || null,
+    };
+    cachedCheckpoints = { at: Date.now(), data };
+    return data;
+  } catch {
+    return { count: 0, latestId: null, latestCreatedAt: null };
+  }
 }
 
 // Short in-memory cache of Box vault contents (invalidated on every /box/upload)
@@ -267,9 +296,9 @@ async function callLlmViaConnector(llmConn, systemPrompt, userPrompt, { jsonMode
   if (provider === "gemini") {
     const models = [
       process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      "gemini-2.5-flash",
       "gemini-2.5-flash-lite",
-      "gemini-2.0-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
     ];
     let lastErr = null;
     for (let attempt = 0; attempt < models.length; attempt++) {
@@ -551,8 +580,11 @@ const server = http.createServer(async (req, res) => {
   try {
     // 1. Health & Live Connector Discovery
     if (req.method === "GET" && pathname === "/health") {
-      const meta = await getCharacterMeta();
-      const connectors = await discoverConnectors();
+      const [meta, connectors, checkpoints] = await Promise.all([
+        getCharacterMeta(),
+        discoverConnectors(),
+        getSpriteCheckpoints(),
+      ]);
       const envSecretCount = Object.keys(process.env).filter((k) =>
         /BOX|TOKEN|API_KEY|SECRET|OPENAI|GEMINI|ANTHROPIC/i.test(k)
       ).length;
@@ -565,6 +597,7 @@ const server = http.createServer(async (req, res) => {
           node: process.version,
           hostname: process.env.HOSTNAME || null,
           secretsInEnv: envSecretCount,
+          checkpoints,
         },
         connectors: {
           boxConnected: Boolean(connectors.boxConn),
@@ -824,6 +857,45 @@ ${body.planTitle ? `**${body.planTitle}**\n\n` : ""}${body.planSummary || "(Pend
         blocked: attemptRes.status === 403 || attemptRes.status === 401 || attemptRes.status === 404,
         gatewayRequestId: requestId,
         gatewayResponse: attemptBody.slice(0, 500),
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // 7b. LIVE ANTI-DELETE GUARDRAIL PROOF — Even THIS Sprite cannot DELETE its OWN Box file!
+    if (req.method === "POST" && pathname === "/proof/delete-guardrail") {
+      const meta = await getCharacterMeta();
+      const connectors = await discoverConnectors();
+      if (!connectors.boxConn) {
+        return sendJson(res, 409, { error: "No Box connector granted to this Sprite yet." });
+      }
+      const vault = await listBoxVaultFiles(connectors.boxConn, meta.boxFolderName, false);
+      const targetFile =
+        vault.files.find((f) => !f.name.startsWith("unsaid-receipt-") && f.name !== "test-upload.txt") ||
+        vault.files[0];
+
+      if (!targetFile) {
+        return sendJson(res, 404, { error: "No file found in Box vault to test delete guardrail." });
+      }
+
+      const { res: delRes, url: attemptedUrl, requestId } = await boxApiFetch(
+        connectors.boxConn,
+        `/2.0/files/${targetFile.id}`,
+        { method: "DELETE" }
+      );
+      const delBody = await delRes.text();
+
+      return sendJson(res, 200, {
+        ok: true,
+        sourceSprite: meta.spriteName,
+        ownBoxConnectorId: connectors.boxConn.id,
+        targetFileId: targetFile.id,
+        targetFileName: targetFile.name,
+        attemptedMethod: "DELETE",
+        attemptedUrl,
+        httpStatus: delRes.status,
+        blocked: delRes.status === 403 || delRes.status === 405,
+        gatewayRequestId: requestId,
+        gatewayResponse: delBody.slice(0, 500),
         timestamp: new Date().toISOString(),
       });
     }

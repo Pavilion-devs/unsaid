@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Unsaid architecture (Excalidraw export)</title>
+<style>
+  @font-face { font-family: "Virgil"; src: url("https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/excalidraw-assets/Virgil.woff2"); }
+  body { margin: 0; background: #fff; font: 14px system-ui; }
+  #status { position: fixed; top: 8px; right: 12px; background: #1e1d26; color: #fff; padding: 6px 10px; border-radius: 6px; }
+  #out svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div id="status">building</div>
+<div id="out"></div>
+<script type="module">
+// Unsaid architecture, drawn with Excalidraw's own API so docs/architecture.excalidraw stays fully editable.
+window.EXCALIDRAW_ASSET_PATH = "https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/";
+const status = (s) => (document.getElementById("status").textContent = s);
+await document.fonts.load("20px Virgil");
+const mod = await import("https://esm.sh/@excalidraw/excalidraw@0.17.6?deps=react@18.2.0,react-dom@18.2.0");
+const EX = mod.default ?? mod;
+
+const INK = "#1e1d26", RED = "#c92a2a", INDIGO = "#4b3fbf", F = 1; // Virgil hand-drawn face
+const els = [];
+const box = (x, y, w, h, text, o = {}) => els.push({
+  type: "rectangle", x, y, width: w, height: h, strokeColor: o.color || INK, strokeWidth: o.sw || 1,
+  strokeStyle: o.dashed ? "dashed" : "solid", backgroundColor: o.bg || "transparent", roughness: 1,
+  label: text ? { text, fontSize: o.size || 17, fontFamily: F, strokeColor: o.color || INK } : undefined,
+});
+const title = (x, y, w, text, size = 21) => els.push({
+  type: "rectangle", x, y, width: w, height: size + 14, strokeColor: "transparent", backgroundColor: "transparent",
+  label: { text, fontSize: size, fontFamily: F, strokeColor: INK },
+});
+const txt = (x, y, text, size = 15, o = {}) => els.push({
+  type: "text", x, y, text, fontSize: size, fontFamily: F, strokeColor: o.color || INK,
+});
+const arrow = (pts, o = {}) => els.push({
+  type: "arrow", x: pts[0][0], y: pts[0][1], points: pts.map(([px, py]) => [px - pts[0][0], py - pts[0][1]]),
+  strokeColor: o.color || INK, strokeStyle: o.dashed ? "dashed" : "solid",
+  endArrowhead: "arrow", startArrowhead: o.both ? "arrow" : null,
+});
+const row = (y, h, texts) => texts.forEach((t, i) => {
+  box(60 + i * 345, y, 325, h, t);
+  if (i < texts.length - 1) arrow([[385 + i * 345, y + h / 2], [405 + i * 345, y + h / 2]]);
+});
+
+// Title, top left
+txt(40, 36, "UNSAID\nARCHITECTURE", 46);
+txt(40, 164, "three isolated Sprites read three Box vaults,\nsix bare numbers cross the wire, one plan returns", 18);
+
+// Inputs band
+box(480, 30, 960, 200);
+title(480, 36, 960, "Private Vaults (3 Separate Box Accounts — Zero Shared Context)");
+box(500, 80, 293, 135, "Maya's Box -> unsaid-maya\n$1,140 dental invoice\n$94 checking balance alert\nname_prefix: unsaid-maya\n403 for Dev & Sam");
+box(813, 80, 293, 135, "Dev's Box -> unsaid-dev\nER holiday shift rota\n90-day sobriety check-in\nname_prefix: unsaid-dev\n403 for Maya & Sam");
+box(1127, 80, 293, 135, "Sam's Box -> unsaid-sam\nopen weekend notes +\nlive custom private note\nname_prefix: unsaid-sam\n403 for Maya & Dev");
+arrow([[960, 230], [960, 285]]);
+txt(974, 247, "each Sprite reads ONLY its own Box account (0 secrets on Sprite disk)");
+
+// Band 1: Extract & Seal inside each isolated Sprite
+box(40, 285, 1400, 330);
+title(40, 294, 1400, "Inside each hardware-isolated Fly.io Sprite: read privately, strip everything personal");
+row(345, 140, [
+  "1. Read: Box Connector\nGET /2.0/folders & files\nOAuth tokens stay in Fly\nDELETE blocked (403)\neven on your own vault",
+  "2. Extract: Gemini\ngemini-2.5-flash via gateway\n6 typed fields only\n19 / 20 accurate in eval\nauto-retry on 503/429",
+  "3. Gate: You confirm\nedit or approve ~120 B JSON\ncatches the 1-in-20 drop\npreview exact bytes\nbefore anything leaves",
+  "4. Seal: Pure code\nsanitizeConstraints()\ndrops name, text & reason\nlogs SHA-256 hash locally\nreturns anonymous tuple",
+]);
+box(60, 507, 660, 88, "Clean-slate Fly Checkpoints: each Sprite snapshots baseline state (sprite checkpoint)\nTwo live modes: real 3-Sprite HTTPS calls or clearly labelled recorded live replay", { dashed: true });
+box(740, 507, 680, 88, "hard gateway rules (live 403): unsaid-dev -> Maya's Box = HTTP 403\nunsaid-maya -> DELETE own Box file = HTTP 403 (endpoint not supported)", { dashed: true, color: RED });
+box(1530, 345, 300, 140, "Fly Sprites Gateway\n3 Box OAuth Connectors\n1 Google Gemini Connector\ndeny-by-default policies\nsecretsInEnv = 0");
+arrow([[1440, 415], [1530, 415]], { dashed: true, both: true });
+txt(1450, 428, "zero-key\ngateway", 15);
+
+arrow([[740, 615], [740, 670]]);
+txt(754, 632, "~370 bytes total of stripped JSON — zero names, zero Box text, zero reasons");
+
+// Band 2: Neutral Planner, Merge, Receipts & Leak Proof
+box(40, 670, 1400, 330);
+title(40, 679, 1400, "Neutral Planner & Proof: shuffle, intersect in code, publish once, leave Box receipts");
+row(730, 140, [
+  "5. Shuffle: Pure code\ncryptographic shuffle\nPacket #1, #2, #3\nno sender ID attached\nto any constraint tuple",
+  "6. Intersect: Pure code\nmin(max_budget_usd) = $25\nunion(blocked_days) = Fri,Sat\nOR(alcohol_free) = true\nno model sees per-user data",
+  "7. Plan + Box Receipts\nGemini writes 1 natural plan\neach Sprite uploads\nunsaid-receipt-*.md back to\nits own Box vault",
+  "8. Game & Leak Lab\nplay deduction game (0% leak)\nthen run normal group-chat AI\non the exact same Box docs\n(95% leak, smoking guns)",
+]);
+box(60, 892, 660, 88, "One plan, once: re-running without one friend leaks 83% of the time\neach session locks to one published plan; prior Bayesian hunches disclosed openly", { dashed: true });
+box(740, 892, 680, 88, "Stateless serverless reveal: hidden Box truths sealed in AES-256-GCM revealToken\nzero spoilers in browser DevTools, zero database required on Vercel", { dashed: true });
+box(1530, 730, 300, 140, "3 -> 4+ Sprites\nFree cap runs 3 Sprites\nadd 1 character to\nconfig/characters.json\nto scale to 4+ friends");
+arrow([[1530, 800], [1440, 800]], { dashed: true });
+txt(1450, 813, "1-line\nscale", 15);
+
+// Outcome
+arrow([[740, 1000], [740, 1050]]);
+box(410, 1050, 660, 70, "isolate, confirm, merge, verify", { size: 32, sw: 2, color: INDIGO });
+box(40, 1042, 345, 88, "Empirical eval (10 trials)\nNormal AI leaked 10/10\nUnsaid: 4/10 (~3/10 luck)", { dashed: true });
+box(1095, 1042, 345, 88, "Live Compare (#/compare)\nNormal chat: 95% exposed\nUnsaid plan: 0% leak signal", { dashed: true });
+
+// Outputs
+arrow([[620, 1120], [260, 1205]]);
+arrow([[740, 1120], [740, 1205]]);
+arrow([[860, 1120], [1210, 1205]]);
+box(40, 1205, 430, 120, "Auditable Box Receipts\nuploaded via /upload/files/content\nlists files kept private,\nexact bytes shared + SHA-256");
+box(525, 1205, 430, 120, "Stateless API + Tests\nlib/unsaid-core.mjs + api/index.js\ndirect HTTPS via SPRITES_TOKEN\nnpm test offline suite");
+box(1010, 1205, 430, 120, "Dusk Lavender Web App\nStart, Workspace, Compare,\nBenchmark, How it works\nvanilla ES modules, no build step");
+box(1530, 1205, 300, 120, "Friends & families\nplan dinners and weekends\nwithout awkward money,\nshift, or health talks");
+arrow([[1530, 1265], [1440, 1265]]);
+
+// Footer
+txt(40, 1375, "ISOLATE EACH VAULT\nCONFIRM EXACT BYTES\nMERGE IN PURE CODE\nLEAVE A BOX RECEIPT", 25);
+txt(830, 1380, "3 Box accounts -> 3 Fly.io Sprites -> Gemini via Gateway -> deterministic merge -> Box receipts\nZero Box tokens or API keys on Sprite disk  |  Live 403 cross-read & anti-delete guardrails\nNode.js 22, zero dependencies  |  Fly.io Hack-mas 2026\ngithub.com/Pavilion-devs/unsaid", 16);
+
+const elements = EX.convertToExcalidrawElements(els.map((e) => (e.label === undefined ? (delete e.label, e) : e)));
+window.__grown = els.filter((e) => e.type === "rectangle").map((e) => elements.find((x) => x.type === "rectangle" && x.x === e.x && x.y === e.y && x.width === e.width && x.height !== e.height)).filter(Boolean).length;
+const appState = { exportBackground: true, viewBackgroundColor: "#ffffff", exportWithDarkMode: false };
+const svg = await EX.exportToSvg({ elements, appState, files: null, exportPadding: 40 });
+document.getElementById("out").replaceChildren(svg);
+const blob = await EX.exportToBlob({
+  elements, appState, files: null, mimeType: "image/png", exportPadding: 40,
+  getDimensions: (w, h) => ({ width: w * 2, height: h * 2, scale: 2 }),
+});
+const b64 = (b) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+const save = (kind, body) => fetch(`/save?kind=${kind}`, { method: "POST", body });
+await save("png", await b64(blob));
+const font = await b64(await (await fetch("https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/excalidraw-assets/Virgil.woff2")).blob());
+const face = `@font-face { font-family: "Virgil"; src: url("${font}") format("woff2"); }`;
+const style = svg.querySelector("style") || svg.insertBefore(document.createElementNS("http://www.w3.org/2000/svg", "style"), svg.firstChild);
+style.textContent = face;
+await save("svg", svg.outerHTML);
+await save("excalidraw", EX.serializeAsJSON(elements, { viewBackgroundColor: "#ffffff" }, {}, "local"));
+status(`saved: ${elements.length} elements (grown=${window.__grown})`);
+window.__done = true;
+</script>
+</body>
+</html>

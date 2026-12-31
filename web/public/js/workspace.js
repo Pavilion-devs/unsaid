@@ -2,7 +2,7 @@ import { h, icon, fmtMs, toast } from "./dom.js";
 import * as router from "./router.js";
 import { state } from "./state.js";
 import { api } from "./api.js";
-import { renderIsoResult } from "./start.js";
+import { renderIsoResult, renderDeleteGuardrailResult } from "./start.js";
 
 const DAYS = [
   { id: "Fri", label: "Fri Jan 1" },
@@ -20,6 +20,7 @@ const REASONS = [
 
 let isoDrawerOpen = false;
 let isoBusy = false;
+let delBusy = false;
 let sealing = false;
 let revealing = false;
 let vaultBusy = false;
@@ -270,10 +271,34 @@ export function mount(root) {
               },
             },
             isoBusy ? h("span", { class: "spinner" }) : icon("shield-warning"),
-            isoBusy ? "Calling gateway…" : "Attempt cross-read"
+            isoBusy ? "Calling gateway…" : "Try cross-read (403)"
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-quiet btn-sm",
+              disabled: delBusy,
+              onClick: async () => {
+                delBusy = true;
+                draw();
+                try {
+                  state.deleteGuardrailResult = await api.proveDeleteGuardrail(state.selectedCharId);
+                  toast(`Delete blocked with HTTP ${state.deleteGuardrailResult.httpStatus}`);
+                } catch (err) {
+                  toast(err.message);
+                } finally {
+                  delBusy = false;
+                  draw();
+                }
+              },
+            },
+            delBusy ? h("span", { class: "spinner" }) : icon("trash"),
+            delBusy ? "Testing…" : "Try deleting own file (403)"
           )
         ),
-        state.isolationResult ? renderIsoResult(state.isolationResult) : null
+        state.isolationResult ? renderIsoResult(state.isolationResult) : null,
+        state.deleteGuardrailResult ? renderDeleteGuardrailResult(state.deleteGuardrailResult) : null
       ),
       h(
         "div",

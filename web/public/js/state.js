@@ -1,6 +1,9 @@
 // Shared client state across all 5 Unsaid screens.
 
 export const state = {
+  mode: "live", // "live" | "replay"
+  recordedSnapshot: null,
+  recordedAt: null,
   loadingInfra: false,
   transportMode: "sprite-exec",
   sprites: [],
@@ -33,10 +36,11 @@ export const state = {
   },
   revealResult: null,
 
-  // Live 403 cross-read proof
+  // Live 403 proofs (Cross-tenant isolation + Anti-delete guardrail)
   isolationSource: "dev",
   isolationTarget: "maya",
   isolationResult: null,
+  deleteGuardrailResult: null,
 
   // Baseline Leak Lab (Normal Group-Chat AI)
   baselineResult: null,
@@ -44,13 +48,9 @@ export const state = {
 
   // Workspace view state
   workspaceDocTab: "vault", // "vault" | "plan" | "receipt"
-  selectedInspectorItem: null, // { type: "gate" | "game" | "packet" | "receipt", index?: number }
+  selectedInspectorItem: null,
   docZoom: 100,
 };
-
-export function getSelectedSprite() {
-  return state.sprites.find((s) => s.id === state.selectedCharId) || state.sprites[0] || null;
-}
 
 export function resetRunForCharacter(charId) {
   state.selectedCharId = charId;

@@ -30,7 +30,8 @@ Putting everyone's bank statements and clinic notes into one shared agent isn't 
 ## What it does
 
 - **One Fly.io Sprite per friend.** `unsaid-maya`, `unsaid-dev`, and `unsaid-sam` each run an isolated zero-dependency Node service ([`sprite-agent/server.mjs`](sprite-agent/server.mjs)) with `secretsInEnv = 0`. Scaling from the 3-Sprite Free cap to 4+ Sprites takes one entry in [`config/characters.json`](config/characters.json).
-- **Per-Sprite Box Connectors with live `403` isolation.** Each character's private papers sit in their own Box account, bound to a separate Box Connector whose `name_prefix` policy allows only that character's Sprite. Trying to read another friend's Box vault returns a real **`HTTP 403`** from Fly's gateway (`{"error":"sprite name must start with 'unsaid-maya'"}`) — testable live on every screen.
+- **Per-Sprite Box Connectors with double live `403` guardrails.** Each character's private papers sit in their own Box account, bound to a separate Box Connector whose `name_prefix` policy allows only that character's Sprite. Two live gateway checks prove the boundary on every screen: (1) cross-reading another friend's Box vault returns **`HTTP 403`** (`sprite name must start with 'unsaid-maya'`), and (2) even a character's *own* Sprite trying `DELETE /2.0/files/{id}` returns **`HTTP 403`** (`endpoint is not supported by the Box connector`).
+- **Clean-slate Fly Sprite Checkpoints.** All three Sprites snapshot their verified baseline state (`sprite checkpoint create`, `v1`) and surface their checkpoint status live in `/health`.
 - **Human confirmation gate.** Inside each Sprite, Gemini extracts six typed constraint fields (`max_budget_usd`, `blocked_days`, `max_travel_min`, `alcohol_free`, `dietary`, `step_free_access`) — no name, no reason, no quotes. Plain-English extraction succeeded 19 of 20 times in testing; the 1 silent drop is why you confirm exact bytes (`~120 B`) before sealing.
 - **Shuffled wire and deterministic merge.** Stripped constraint tuples are cryptographically shuffled and intersected in pure JavaScript (`min` budget, `union` blocked days, `OR` alcohol-free) before Gemini renders a single warm, natural outing plan from the merged spec alone.
 - **Auditable receipts written back to Box.** After publishing the plan, every Sprite writes `unsaid-receipt-<session>.md` back into its owner's `Unsaid-Private-Vault` folder in Box (via `/upload/files/content`), recording every file kept private, the exact JSON bytes and SHA-256 hash that left, and the final plan.
@@ -59,26 +60,15 @@ Then open http://localhost:3000. Locally, the server talks to your Sprites over 
 
 **Deploy to Vercel:** Push this repo, import it in Vercel, and set one environment variable: `SPRITES_TOKEN` (a Sprites API token scoped to your org). Static assets serve from `web/public/`, `/api/*` routes to [`api/index.js`](api/index.js) with `maxDuration: 60`, and game reveal state uses an AES-256-GCM sealed `revealToken` so it works cleanly across stateless serverless invocations without a database.
 
+**Offline tests** run with zero keys or network calls: `npm test`.
+
+**Two modes (live + recorded replay):** The live app talks directly to all three Fly.io Sprites, Box accounts, and Gemini via Fly Connectors. If Fly's `$1` free credit or free Gemini quota is ever exhausted during judging — or if you click **Instant replay** on Start — the app automatically serves an authentic recorded live run ([`web/public/recorded-run.json`](web/public/recorded-run.json)) badged **Recorded live run**.
+
 ## How it works
 
-```
-┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
-│  Sprite: unsaid-maya │   │  Sprite: unsaid-dev  │   │  Sprite: unsaid-sam  │
-│  Box Connector: Maya │   │  Box Connector: Dev  │   │  Box Connector: Sam  │
-│  (403 on Dev & Sam)  │   │  (403 on Maya & Sam) │   │  (403 on Maya & Dev) │
-└──────────┬───────────┘   └──────────┬───────────┘   └──────────┬───────────┘
-           │ ~120 B JSON              │ ~130 B JSON              │ ~121 B JSON
-           │ (human confirmed)        │ (name & reason stripped) │ (name stripped)
-           └──────────────────────────┼──────────────────────────┘
-                                      ▼
-            ┌──────────────────────────────────────────────────┐
-            │        Unsaid Neutral Planner (lib/ + api/)      │
-            │  1. Cryptographically shuffle anonymous tuples   │
-            │  2. Deterministic pure-code intersection         │
-            │  3. Render ONE natural plan from merged spec     │
-            │  4. Return plan -> Sprites write Box receipts    │
-            └──────────────────────────────────────────────────┘
-```
+![Unsaid Excalidraw architecture: three Box vaults, three isolated Fly.io Sprites, 403 cross-read and anti-delete guardrails, human gate, pure-code merge, Box receipts, and Baseline Leak Lab](docs/architecture.png)
+
+The diagram is a real Excalidraw file: open [`docs/architecture.excalidraw`](docs/architecture.excalidraw) at excalidraw.com to edit it (generated via [`docs/architecture/scene.html`](docs/architecture/scene.html)).
 
 ### Sprites, Connectors, and models
 
@@ -132,7 +122,8 @@ Measured before writing the application UI, using adversarial Gemini observers a
 | `web/public/` | Dusk Lavender web app (vanilla JS modules, Satoshi + Literata, Phosphor icons, no build step) |
 | `config/characters.json` | Data-driven Sprite and character config (3-Sprite Free cap, 1-entry scale to 4+) |
 | `seed-docs/` | Private character documents uploaded into each character's real Box vault |
-| `scripts/` | `deploy-sprites.mjs` and `seed-box.mjs` automation scripts |
+| `tests/` | Offline unit test suite (`npm test`) covering deterministic merge, AES-GCM reveal sealing, and zero-key config checks |
+| `docs/` | Dusk Lavender workspace screenshot, Excalidraw architecture (`architecture.excalidraw`, `.svg`, `.png`), and generator |
 
 ## Licence
 

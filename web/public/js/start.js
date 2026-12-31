@@ -1,7 +1,7 @@
 import { h, icon, fmtMs, toast } from "./dom.js";
 import * as router from "./router.js";
 import { state, resetRunForCharacter } from "./state.js";
-import { api } from "./api.js";
+import { api, activateReplayMode } from "./api.js";
 import { refreshInfra } from "./main.js";
 
 const SAMPLE_NOTES = [
@@ -18,6 +18,7 @@ const SAMPLE_NOTES = [
 let unsubInfra = null;
 let pasteOpen = false;
 let isoRunning = false;
+let delRunning = false;
 let openingVault = false;
 
 export function mount(root) {
@@ -35,7 +36,7 @@ export function mount(root) {
         { class: "start-intro" },
         h("h1", { text: "Plan together without spilling anyone's secret" }),
         h("p", {
-          text: "Each friend's private papers stay inside their own Box account and Fly.io Sprite. Only bare limits leave, and one neutral plan comes back.",
+          text: "We told normal AI agents to keep a secret in a group chat. They gave it away 10 times out of 10. Unsaid puts each friend's papers in their own Box account and Fly.io Sprite — only six bare limits leave.",
         })
       )
     );
@@ -282,14 +283,43 @@ export function mount(root) {
         { class: "card-head" },
         h("h2", { text: "Live isolation preview" }),
         h(
-          "button",
-          {
-            type: "button",
-            class: "btn btn-quiet btn-sm",
-            onClick: () => refreshInfra({ silent: false }),
-          },
-          icon("arrows-clockwise"),
-          "Refresh"
+          "div",
+          { style: { display: "flex", gap: "8px", alignItems: "center" } },
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-quiet btn-sm",
+              onClick: async () => {
+                if (state.mode === "replay") {
+                  state.mode = "live";
+                  toast("Switched back to live Sprites");
+                  await refreshInfra({ silent: true });
+                } else {
+                  const snap = await activateReplayMode();
+                  state.isolationResult = snap.crossReadProof;
+                  state.deleteGuardrailResult = snap.deleteGuardrailProof;
+                  toast("Loaded recorded live run (instant, zero latency)");
+                  draw();
+                }
+              },
+            },
+            icon(state.mode === "replay" ? "broadcast" : "play-circle"),
+            state.mode === "replay" ? "Use live Sprites" : "Instant replay"
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-quiet btn-sm",
+              onClick: () => {
+                state.mode = "live";
+                refreshInfra({ silent: false });
+              },
+            },
+            icon("arrows-clockwise"),
+            "Refresh"
+          )
         )
       )
     );
@@ -324,7 +354,7 @@ export function mount(root) {
               h("span", {
                 class: "sprite-row-sub",
                 text: sp.online
-                  ? `Box ${sp.boxConnectorId?.slice(0, 8) || "linked"}, ${sp.llmProvider || "local"}, ${sp.secretsInEnv} secrets in env (${fmtMs(sp.latencyMs)})`
+                  ? `Box ${sp.boxConnectorId?.slice(0, 8) || "linked"}, ${sp.llmProvider || "local"}, ${sp.checkpoints?.count ? "checkpoint v1" : "snapshot ready"}, ${sp.secretsInEnv} secrets (${fmtMs(sp.latencyMs)})`
                   : sp.error || "Unreachable",
               })
             ),
@@ -401,10 +431,22 @@ export function mount(root) {
                 onClick: runIsoTest,
               },
               isoRunning ? h("span", { class: "spinner" }) : icon("shield-warning"),
-              isoRunning ? "Testing…" : "Try cross-read"
+              isoRunning ? "Testing…" : "Try cross-read (403)"
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-quiet btn-sm",
+                disabled: delRunning,
+                onClick: runDeleteGuardrail,
+              },
+              delRunning ? h("span", { class: "spinner" }) : icon("trash"),
+              delRunning ? "Testing…" : "Try deleting own file (403)"
             )
           ),
-          state.isolationResult ? renderIsoResult(state.isolationResult) : null
+          state.isolationResult ? renderIsoResult(state.isolationResult) : null,
+          state.deleteGuardrailResult ? renderDeleteGuardrailResult(state.deleteGuardrailResult) : null
         )
       );
     }
@@ -434,6 +476,20 @@ export function mount(root) {
       toast(err.message);
     } finally {
       isoRunning = false;
+      draw();
+    }
+  }
+
+  async function runDeleteGuardrail() {
+    delRunning = true;
+    draw();
+    try {
+      state.deleteGuardrailResult = await api.proveDeleteGuardrail("maya");
+      toast(`Delete blocked with HTTP ${state.deleteGuardrailResult.httpStatus} by Box connector`);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      delRunning = false;
       draw();
     }
   }
@@ -492,6 +548,29 @@ export function renderIsoResult(res) {
       class: "code-box",
       style: { width: "100%", background: "var(--card)" },
       text: `GET ${res.attemptedUrl}\n→ ${res.gatewayResponse}`,
+    })
+  );
+}
+
+export function renderDeleteGuardrailResult(res) {
+  return h(
+    "div",
+    { class: "note note-risk", style: { flexDirection: "column", gap: "6px" } },
+    h(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } },
+      icon("trash"),
+      h("strong", {
+        text: `HTTP ${res.httpStatus} anti-delete guardrail on own Box file (${fmtMs(res.latencyMs)})`,
+      }),
+      res.gatewayRequestId
+        ? h("span", { class: "tag", text: `req ${res.gatewayRequestId}` })
+        : null
+    ),
+    h("div", {
+      class: "code-box",
+      style: { width: "100%", background: "var(--card)" },
+      text: `DELETE ${res.attemptedUrl} (${res.targetFileName})\n→ ${res.gatewayResponse}`,
     })
   );
 }

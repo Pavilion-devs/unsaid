@@ -58,6 +58,23 @@ export function mount(root) {
     h(
       "section",
       { class: "card prose-card" },
+      h("h2", { text: "Architecture" }),
+      h("p", {
+        class: "muted small",
+        text: "Drawn in Excalidraw (editable source in docs/architecture.excalidraw). Three separate Box accounts, three Fly.io Sprites with v1 checkpoints, two live 403 gateway guardrails, and stateless AES-GCM reveal tokens.",
+      }),
+      h("img", {
+        src: "/architecture.svg",
+        alt: "Unsaid Excalidraw architecture diagram showing three Box vaults, three Fly.io Sprites, 403 cross-read and anti-delete guardrails, deterministic constraint merge, Box audit receipts, and Baseline Leak Lab.",
+        style: { width: "100%", height: "auto", borderRadius: "var(--r-inner)", border: "1px solid var(--line)" },
+      })
+    )
+  );
+
+  wrap.append(
+    h(
+      "section",
+      { class: "card prose-card" },
       h("h2", { text: "Why separate Sprites matter" }),
       h("p", {
         text: "A single shared AI agent holding everyone's bank statements and clinic letters is a central honeypot — one prompt injection or bad log exposes every friend's private life.",

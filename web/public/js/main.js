@@ -20,7 +20,11 @@ export function updateTopbar() {
   const online = state.sprites.filter((s) => s.online);
   const total = state.sprites.length || 3;
 
-  if (state.loadingInfra && !state.sprites.length) {
+  if (state.mode === "replay") {
+    chip.textContent = "Recorded live run";
+    chip.className = "mode-chip is-replay";
+    chip.title = "Authentic recorded run captured on Dec 31, 2026";
+  } else if (state.loadingInfra && !state.sprites.length) {
     chip.textContent = "Connecting Sprites…";
     chip.className = "mode-chip is-replay";
   } else if (online.length === total && total > 0) {
@@ -30,7 +34,7 @@ export function updateTopbar() {
     chip.textContent = `${online.length}/${total} Sprites online`;
     chip.className = "mode-chip is-replay";
   } else {
-    chip.textContent = "Sprites offline";
+    chip.textContent = "Recorded live run";
     chip.className = "mode-chip is-replay";
   }
 

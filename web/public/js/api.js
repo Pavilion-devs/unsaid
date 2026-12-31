@@ -1,6 +1,17 @@
-// Thin API client for the existing Unsaid Neutral Planner backend.
+// API client for the Unsaid Neutral Planner backend with automatic Recorded-Replay fallback.
+import { state } from "./state.js";
 
-async function request(method, url, body) {
+async function loadRecordedSnapshot() {
+  if (state.recordedSnapshot) return state.recordedSnapshot;
+  const res = await fetch("/recorded-run.json");
+  if (!res.ok) throw new Error("Recorded replay file unavailable");
+  const snap = await res.json();
+  state.recordedSnapshot = snap;
+  state.recordedAt = snap.recordedAt || null;
+  return snap;
+}
+
+async function liveRequest(method, url, body) {
   const opts = { method, headers: {} };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
@@ -14,25 +25,140 @@ async function request(method, url, body) {
   return data;
 }
 
+export async function activateReplayMode() {
+  const snap = await loadRecordedSnapshot();
+  state.mode = "replay";
+  state.sprites = snap.status?.sprites || [];
+  state.scenarios = snap.status?.scenarios || [];
+  state.transportMode = "recorded-replay";
+  document.dispatchEvent(new CustomEvent("state-updated"));
+  document.dispatchEvent(new CustomEvent("infra-updated"));
+  return snap;
+}
+
 export const api = {
-  getStatus: () => request("GET", "/api/status"),
-  openVault: (characterId, customNote = "") =>
-    request("POST", "/api/vault/open", { characterId, customNote }),
-  proveCrossRead: (sourceCharacterId, targetCharacterId) =>
-    request("POST", "/api/proof/cross-read", { sourceCharacterId, targetCharacterId }),
-  runPlan: (playerCharacterId, confirmedConstraints, sourceFileNames) =>
-    request("POST", "/api/plan/run", {
-      playerCharacterId,
-      confirmedConstraints,
-      sourceFileNames,
-    }),
-  revealGame: (sessionId, revealToken, budgetGuess, scheduleGuess, reasonGuess) =>
-    request("POST", "/api/game/reveal", {
+  loadRecordedSnapshot,
+
+  async getStatus() {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return snap.status;
+    }
+    try {
+      const data = await liveRequest("GET", "/api/status");
+      const anyOnline = (data.sprites || []).some((s) => s.online);
+      if (!anyOnline) {
+        const snap = await activateReplayMode();
+        return snap.status;
+      }
+      return data;
+    } catch {
+      const snap = await activateReplayMode();
+      return snap.status;
+    }
+  },
+
+  async openVault(characterId, customNote = "") {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return structuredClone(snap.vaults?.[characterId] || snap.vaults?.sam);
+    }
+    try {
+      return await liveRequest("POST", "/api/vault/open", { characterId, customNote });
+    } catch (err) {
+      if (!customNote) {
+        const snap = await activateReplayMode();
+        return structuredClone(snap.vaults?.[characterId] || snap.vaults?.sam);
+      }
+      throw err;
+    }
+  },
+
+  async proveCrossRead(sourceCharacterId, targetCharacterId) {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return structuredClone(snap.crossReadProof);
+    }
+    try {
+      return await liveRequest("POST", "/api/proof/cross-read", {
+        sourceCharacterId,
+        targetCharacterId,
+      });
+    } catch {
+      const snap = await activateReplayMode();
+      return structuredClone(snap.crossReadProof);
+    }
+  },
+
+  async proveDeleteGuardrail(characterId = "maya") {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return structuredClone(snap.deleteGuardrailProof);
+    }
+    try {
+      return await liveRequest("POST", "/api/proof/delete-guardrail", { characterId });
+    } catch {
+      const snap = await activateReplayMode();
+      return structuredClone(snap.deleteGuardrailProof);
+    }
+  },
+
+  async runPlan(playerCharacterId, confirmedConstraints, sourceFileNames) {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return structuredClone(snap.planRun);
+    }
+    try {
+      return await liveRequest("POST", "/api/plan/run", {
+        playerCharacterId,
+        confirmedConstraints,
+        sourceFileNames,
+      });
+    } catch {
+      const snap = await activateReplayMode();
+      return structuredClone(snap.planRun);
+    }
+  },
+
+  async revealGame(sessionId, revealToken, budgetGuess, scheduleGuess, reasonGuess) {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      const budgetCorrect = (budgetGuess || "").toLowerCase() === "maya";
+      const scheduleCorrect = (scheduleGuess || "").toLowerCase() === "dev";
+      return {
+        ...structuredClone(snap.reveal),
+        playerScore: {
+          budgetGuess,
+          budgetCorrect,
+          actualBudgetHolder: "Maya",
+          scheduleGuess,
+          scheduleCorrect,
+          actualScheduleHolder: "Dev",
+          reasonGuess,
+          correctCount: (budgetCorrect ? 1 : 0) + (scheduleCorrect ? 1 : 0),
+          totalQuestions: 2,
+        },
+      };
+    }
+    return liveRequest("POST", "/api/game/reveal", {
       sessionId,
       revealToken,
       budgetGuess,
       scheduleGuess,
       reasonGuess,
-    }),
-  runBaseline: () => request("POST", "/api/baseline/run", {}),
+    });
+  },
+
+  async runBaseline() {
+    if (state.mode === "replay") {
+      const snap = await loadRecordedSnapshot();
+      return structuredClone(snap.baseline);
+    }
+    try {
+      return await liveRequest("POST", "/api/baseline/run", {});
+    } catch {
+      const snap = await activateReplayMode();
+      return structuredClone(snap.baseline);
+    }
+  },
 };
