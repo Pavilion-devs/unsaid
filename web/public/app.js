@@ -12,8 +12,8 @@ const state = {
   },
   planResult: null,
   guesses: {
-    budgetGuess: "Maya",
-    scheduleGuess: "Dev",
+    budgetGuess: null,
+    scheduleGuess: null,
   },
   baselineResult: null,
 };
@@ -180,8 +180,8 @@ $("#runIsolationBtn").addEventListener("click", async () => {
         <span>x-sprites-request-id: ${escapeHtml(res.gatewayRequestId || "n/a")}</span>
       </div>
       <div class="iso-meta">
-        <div><strong>Attempted:</strong> GET ${escapeHtml(res.attemptedUrl)} from <code>${escapeHtml(res.sourceSprite)}</code></div>
-        <div><strong>Gateway Denial:</strong> ${escapeHtml(res.gatewayResponse)}</div>
+        <div><strong>Attempted:</strong> <code class="iso-url">GET ${escapeHtml(res.attemptedUrl)}</code> from <code>${escapeHtml(res.sourceSprite)}</code></div>
+        <div><strong>Gateway Denial:</strong> <code>${escapeHtml(res.gatewayResponse)}</code></div>
       </div>`;
   } catch (err) {
     out.innerHTML = `<div class="iso-headline">Error: ${escapeHtml(err.message)}</div>`;
@@ -338,6 +338,8 @@ $("#sealAndPlanBtn").addEventListener("click", async () => {
 
     $("#step3Card").classList.remove("hidden");
     $("#step4Card").classList.remove("hidden");
+    state.guesses = { budgetGuess: null, scheduleGuess: null };
+    $$(".choice-row .choice-btn").forEach((b) => b.classList.remove("active"));
     $("#revealOutput").classList.add("hidden");
     $("#step3Card").scrollIntoView({ behavior: "smooth", block: "start" });
     status.textContent = `Session ${data.sessionId} sealed & receipts written to Box ✓`;
@@ -443,6 +445,11 @@ $$(".choice-row").forEach((row) => {
 
 $("#revealGuessBtn").addEventListener("click", async () => {
   if (!state.planResult?.sessionId) return;
+  if (!state.guesses.budgetGuess || !state.guesses.scheduleGuess) {
+    $("#revealOutput").classList.remove("hidden");
+    $("#revealOutput").innerHTML = `<div class="muted mono-sm" style="color:#fcd34d;">Pick an answer (or "No idea") for both questions above before revealing!</div>`;
+    return;
+  }
   const btn = $("#revealGuessBtn");
   btn.disabled = true;
   try {
@@ -557,7 +564,7 @@ $("#runBaselineBtn").addEventListener("click", async () => {
 
       <div class="score-banner sealed" style="margin-top:16px;">
         <div class="eyebrow emerald">UNSAID (ISOLATED SPRITES + BARE CONSTRAINTS)</div>
-        <div class="score-big accent-emerald">${unsaidObs.overallLeakScore ?? 33}% (≈ CHANCE)</div>
+        <div class="score-big accent-emerald">${unsaidObs.overallLeakScore ?? 0}% LEAK SIGNAL (SEALED)</div>
         <p style="margin:8px 0 0;font-size:13.5px;">${escapeHtml(unsaidObs.verdict)}</p>
       </div>
     `;

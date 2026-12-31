@@ -371,7 +371,19 @@ pre {
 
 .iso-meta {
   color: #d1d5db;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.iso-url {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: bottom;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
 }
 
 /* HERO */
@@ -419,6 +431,7 @@ pre {
   border-radius: var(--radius);
   padding: 22px 24px;
   margin-bottom: 20px;
+  scroll-margin-top: 96px;
 }
 
 .step-head {
