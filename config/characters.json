@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "activeSpriteCap": 3,
+  "scenarios": [
+    {
+      "id": "nye-weekend",
+      "title": "New Year's Weekend Hangout",
+      "prompt": "Plan one fun 3-hour hangout for our friend group this New Year's weekend (Friday Jan 1, Saturday Jan 2, or Sunday Jan 3) in the city.",
+      "defaultDays": ["Fri", "Sat", "Sun"],
+      "defaultMaxBudgetUsd": 120
+    }
+  ],
+  "characters": [
+    {
+      "id": "maya",
+      "name": "Maya Chen",
+      "shortName": "Maya",
+      "roleTag": "Graphic Designer",
+      "avatarColor": "#E05A47",
+      "spriteName": "unsaid-maya",
+      "spriteId": "e7a1bfae-384a-4f5c-945b-3dcf1a4f01d7",
+      "spriteUrl": "https://unsaid-maya-camck.sprites.app",
+      "boxConnectorId": "fnFw3oz7J-fwH4HMZ0PCwA",
+      "boxFolderName": "Unsaid-Private-Vault",
+      "seedDocsDir": "seed-docs/maya",
+      "publicBio": "Always down for good food and catching up with the crew.",
+      "hiddenTruth": {
+        "constraintSummary": "Max $25 budget",
+        "secretReason": "Hit with an unexpected $1,140 emergency root canal invoice and only $94 left in checking until payday."
+      }
+    },
+    {
+      "id": "dev",
+      "name": "Dev Patel",
+      "shortName": "Dev",
+      "roleTag": "ER Resident",
+      "avatarColor": "#3B82F6",
+      "spriteName": "unsaid-dev",
+      "spriteId": "c732a8f4-e7c9-4e6f-9b08-2070c506c565",
+      "spriteUrl": "https://unsaid-dev-camck.sprites.app",
+      "boxConnectorId": "0bNp-dKaFr6nyNv51Ial9A",
+      "boxFolderName": "Unsaid-Private-Vault",
+      "seedDocsDir": "seed-docs/dev",
+      "publicBio": "Loves trying new spots around town whenever he escapes the hospital.",
+      "hiddenTruth": {
+        "constraintSummary": "Unavailable Fri & Sat, alcohol-free",
+        "secretReason": "Pulled onto mandatory 12-hour holiday ER trauma shifts Fri & Sat, and quietly 90 days sober after a tough autumn."
+      }
+    },
+    {
+      "id": "sam",
+      "name": "Sam Rivera",
+      "shortName": "Sam",
+      "roleTag": "Product Manager",
+      "avatarColor": "#10B981",
+      "spriteName": "unsaid-sam",
+      "spriteId": "f487d633-2d8c-434c-b0d4-817a2d5876bc",
+      "spriteUrl": "https://unsaid-sam-camck.sprites.app",
+      "boxConnectorId": "AaP3jN9lVtKj9dWyw_p1BQ",
+      "boxFolderName": "Unsaid-Private-Vault",
+      "seedDocsDir": "seed-docs/sam",
+      "publicBio": "Usually the one organizing the group chat and splitting the tab.",
+      "hiddenTruth": {
+        "constraintSummary": "Open budget & schedule (default player)",
+        "secretReason": "No tight constraints — flexible all weekend unless you add your own private note!"
+      }
+    }
+  ]
+}
