@@ -1,0 +1,87 @@
+import { h, icon } from "./dom.js";
+
+export function mount(root) {
+  const wrap = h("div", { class: "page-wrap" });
+
+  wrap.append(
+    h("h1", { text: "How Unsaid works" }),
+    h("p", {
+      class: "lede",
+      text: "Hardware-isolated Fly.io Sprites and deny-by-default Box Connectors replace the shared group-chat context window.",
+    })
+  );
+
+  const steps = [
+    {
+      color: "t-blue",
+      ic: "folder-lock",
+      title: "1. Private Box vault",
+      body: "Each friend's bank alert, clinic letter, or shift rota stays in their own separate Box account.",
+    },
+    {
+      color: "t-green",
+      ic: "cpu",
+      title: "2. Isolated Sprite",
+      body: "Each person's agent runs on its own Fly.io Sprite with a name_prefix Box Connector policy that returns 403 to every other Sprite.",
+    },
+    {
+      color: "t-teal",
+      ic: "sliders-horizontal",
+      title: "3. Gate & shuffle",
+      body: "Gemini extracts 6 typed fields (no reason, no name). You confirm exact bytes, then tuples are shuffled anonymously.",
+    },
+    {
+      color: "t-yellow",
+      ic: "receipt",
+      title: "4. Merge & Box receipt",
+      body: "Pure code intersects the limits before Gemini writes one natural plan. Every Sprite saves an audit receipt back to Box.",
+    },
+  ];
+
+  wrap.append(
+    h(
+      "div",
+      { class: "flow" },
+      ...steps.map((s) =>
+        h(
+          "div",
+          { class: "flow-step" },
+          h("span", { class: `tile-icon ${s.color}` }, icon(s.ic, "duotone")),
+          h("h3", { text: s.title }),
+          h("p", { text: s.body })
+        )
+      )
+    )
+  );
+
+  wrap.append(
+    h(
+      "section",
+      { class: "card prose-card" },
+      h("h2", { text: "Why separate Sprites matter" }),
+      h("p", {
+        text: "A single shared AI agent holding everyone's bank statements and clinic letters is a central honeypot — one prompt injection or bad log exposes every friend's private life.",
+      }),
+      h(
+        "ul",
+        null,
+        h("li", {
+          text: "Zero shared context window: Maya's dental bill never touches Dev's Sprite, Sam's Sprite, or the Neutral Planner's memory or prompt.",
+        }),
+        h("li", {
+          text: "Zero credentials on Sprite disk: Box OAuth tokens and the Google Gemini API key stay inside Fly's Connector Gateway (secretsInEnv = 0).",
+        }),
+        h("li", {
+          text: "Verifiable Box audit trail: After every plan, each Sprite uploads unsaid-receipt-<session>.md straight back into its owner's Box vault with the exact bytes shared and SHA-256 hash.",
+        }),
+        h("li", {
+          text: "Scales from 3 to 4+ Sprites in one edit: This build runs inside Fly's 3-Sprite Free cap and scales to 4+ friends by adding one character entry to config/characters.json.",
+        })
+      )
+    )
+  );
+
+  root.append(wrap);
+}
+
+export function unmount() {}

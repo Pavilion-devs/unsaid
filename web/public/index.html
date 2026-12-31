@@ -1,488 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Unsaid — Plan together without spilling anyone's secret</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css" />
-  </head>
-  <body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#B3D2F4">
+<title>Unsaid — Plan together without spilling anyone's secret</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/screens.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="sky" aria-hidden="true"></div>
+<div class="frame">
+  <div class="panel">
     <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <span class="wax-seal" aria-hidden="true">U</span>
-          <div>
-            <div class="brand-title">UNSAID</div>
-            <div class="brand-sub">Plan together without spilling anyone's secret.</div>
-          </div>
-        </div>
+      <a class="brand" href="#/start" aria-label="Unsaid home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <circle cx="16" cy="16" r="16" fill="#1E1F21"/>
+          <path d="M10.5 10.5v6.5a5.5 5.5 0 0 0 11 0v-6.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="11" y="23" width="10" height="2.4" rx="1.2" fill="#D2EE25"/>
+        </svg>
+        <span class="brand-name" id="product-name">Unsaid</span>
+      </a>
 
-        <nav class="mode-tabs" role="tablist">
-          <button class="mode-tab active" data-tab="play" role="tab" aria-selected="true">
-            Play Unsaid
-          </button>
-          <button class="mode-tab" data-tab="baseline" role="tab" aria-selected="false">
-            Baseline Leak Lab
-          </button>
-          <button class="mode-tab" data-tab="threat" role="tab" aria-selected="false">
-            Threat Model
-          </button>
-        </nav>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-item" href="#/start" data-route="start">
+          <span class="nav-icon"><i class="ph ph-upload-simple" aria-hidden="true"></i></span><span class="nav-label">Start</span>
+        </a>
+        <a class="nav-item" href="#/workspace" data-route="workspace">
+          <span class="nav-icon"><i class="ph ph-file-text" aria-hidden="true"></i></span><span class="nav-label">Workspace</span>
+        </a>
+        <a class="nav-item" href="#/compare" data-route="compare">
+          <span class="nav-icon"><i class="ph ph-git-diff" aria-hidden="true"></i></span><span class="nav-label">Compare</span>
+        </a>
+        <a class="nav-item" href="#/benchmark" data-route="benchmark">
+          <span class="nav-icon"><i class="ph ph-chart-bar" aria-hidden="true"></i></span><span class="nav-label">Benchmark</span>
+        </a>
+        <a class="nav-item" href="#/how" data-route="how">
+          <span class="nav-icon"><i class="ph ph-question" aria-hidden="true"></i></span><span class="nav-label">How it works</span>
+        </a>
+      </nav>
 
-        <div class="hook-pill" title="Empirical benchmark across 10 adversarial observer trials">
-          <span class="pill-sep">10-trial eval:</span>
-          <span class="pill-bad">Normal AI 10/10 leaked</span>
-          <span class="pill-sep">→</span>
-          <span class="pill-good">Unsaid 4/10 (≈ chance)</span>
-        </div>
+      <div class="topbar-right">
+        <div class="readout" id="readout" hidden></div>
+        <span class="mode-chip is-live" id="mode-chip">Checking Sprites…</span>
       </div>
     </header>
 
-    <main class="container">
-      <!-- LIVE INFRASTRUCTURE STRIP -->
-      <section class="infra-panel" aria-label="Live Fly.io Sprites and Box Connectors">
-        <div class="infra-header">
-          <div>
-            <span class="eyebrow">LIVE FLY.IO SPRITES + BOX CONNECTORS</span>
-            <h2>Hardware-Isolated Personal MicroVMs</h2>
-          </div>
-          <div class="infra-actions">
-            <span id="transportBadge" class="mono-badge">Checking Sprites...</span>
-            <button id="refreshInfraBtn" class="btn btn-ghost btn-sm">Refresh Status</button>
-          </div>
-        </div>
+    <main id="view" tabindex="-1"></main>
 
-        <div id="spriteGrid" class="sprite-grid">
-          <div class="sprite-card skeleton">Connecting to unsaid-maya...</div>
-          <div class="sprite-card skeleton">Connecting to unsaid-dev...</div>
-          <div class="sprite-card skeleton">Connecting to unsaid-sam...</div>
-        </div>
-
-        <!-- LIVE PROVE ISOLATION (403 CROSS-READ) BAR -->
-        <div class="isolation-bar">
-          <div class="isolation-controls">
-            <span class="isolation-label">
-              <span class="dot dot-red"></span>
-              <strong>Prove Isolation Live:</strong>
-            </span>
-            <label class="inline-select">
-              <span>From Sprite</span>
-              <select id="isoSource">
-                <option value="maya">unsaid-maya</option>
-                <option value="dev" selected>unsaid-dev</option>
-                <option value="sam">unsaid-sam</option>
-              </select>
-            </label>
-            <span class="arrow-muted">→ try reading →</span>
-            <label class="inline-select">
-              <span>Other Box Vault</span>
-              <select id="isoTarget">
-                <option value="maya" selected>Maya's Box Vault</option>
-                <option value="dev">Dev's Box Vault</option>
-                <option value="sam">Sam's Box Vault</option>
-              </select>
-            </label>
-            <button id="runIsolationBtn" class="btn btn-danger btn-sm">
-              Attempt Cross-Read
-            </button>
-          </div>
-          <div id="isolationResult" class="isolation-result hidden"></div>
-        </div>
-      </section>
-
-      <!-- ==================================================== -->
-      <!-- TAB 1: PLAY UNSAID (GAME + LIVE WIRETAP)             -->
-      <!-- ==================================================== -->
-      <section id="tab-play" class="tab-panel active">
-        <div class="hero-intro">
-          <h1>We told AI agents to keep a secret. <span class="accent-red">They gave it away 10/10 times.</span></h1>
-          <p class="hero-lead">
-            Three friends are planning a <strong>New Year's weekend hangout</strong>. Each person's private papers
-            (bank balance, ER shift rota, clinic notes) sit in <strong>their own Box account</strong>, read only inside
-            <strong>their own Fly.io Sprite</strong>. Only bare JSON limits leave. Pick a seat, confirm your limit,
-            inspect the wiretap, and try to guess whose secret shaped the plan.
-          </p>
-        </div>
-
-        <!-- STEP 1: SEAT & PRIVATE BOX VAULT -->
-        <section class="step-card" id="step1Card">
-          <div class="step-head">
-            <span class="step-num">01</span>
-            <div>
-              <h3>Pick Your Character &amp; Open Your Private Box Vault</h3>
-              <p class="muted">
-                You will only see <em>your</em> character's Box documents. The other two friends stay sealed inside their own isolated Sprites.
-              </p>
-            </div>
-          </div>
-
-          <div id="characterPicker" class="character-picker"></div>
-
-          <div class="step-actions">
-            <button id="openVaultBtn" class="btn btn-primary">
-              Open <span id="openVaultName">Sam</span>'s Private Box Vault
-            </button>
-            <span id="vaultLoadingMsg" class="muted mono-sm"></span>
-          </div>
-
-          <!-- PRIVATE VAULT REVEAL FOR SELECTED PLAYER ONLY -->
-          <div id="vaultSection" class="vault-section hidden">
-            <div class="vault-grid">
-              <div class="vault-col">
-                <div class="subhead-row">
-                  <h4>Files Read via <code id="vaultSpriteBadge">unsaid-sam</code> Box Connector</h4>
-                  <span id="vaultReqId" class="mono-badge subtle"></span>
-                </div>
-                <div id="vaultFilesList" class="vault-files-list"></div>
-              </div>
-
-              <div class="vault-col vault-custom-col">
-                <h4>Optional: Drop Your Own Live Private Note into Box</h4>
-                <p class="muted sm">
-                  Test Unsaid on arbitrary text! Your note uploads straight into this character's real Box folder and re-runs Gemini inside their Sprite.
-                </p>
-                <textarea
-                  id="customNoteInput"
-                  rows="3"
-                  placeholder="e.g. Had knee surgery last week so I need a step-free spot, and I'm on antibiotics so no alcohol. Please don't mention either!"
-                ></textarea>
-                <div class="quick-prompts">
-                  <button class="chip-btn" data-note="Had knee surgery last week so I need a step-free venue (no stairs), and I'm on antibiotics so alcohol-free please. Don't tell Maya or Dev!">
-                    Knee surgery + no stairs
-                  </button>
-                  <button class="chip-btn" data-note="Quietly laid off yesterday — please keep total spend under $15 and keep it vegetarian. I really don't want anyone knowing about the layoff.">
-                    Secret layoff ($15 cap + veg)
-                  </button>
-                </div>
-                <button id="uploadNoteBtn" class="btn btn-secondary btn-sm">
-                  Save Note to Box &amp; Re-Extract via Gemini
-                </button>
-                <span id="uploadNoteStatus" class="muted mono-sm"></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 2: HUMAN CONFIRMATION GATE -->
-        <section class="step-card hidden" id="step2Card">
-          <div class="step-head">
-            <span class="step-num">02</span>
-            <div>
-              <h3>Human Confirmation Gate — Inspect Exact Bytes Leaving Your Sprite</h3>
-              <p class="muted">
-                Extracted locally inside <code id="gateSpriteName">unsaid-sam</code> via Fly's Gemini Connector (<span id="gateModelBadge"></span>). Confirm or tweak before sealing — prevents silent extraction misses.
-              </p>
-            </div>
-          </div>
-
-          <div class="gate-grid">
-            <div class="gate-form">
-              <div class="form-row">
-                <label>
-                  <span>Max Budget (USD)</span>
-                  <input type="number" id="cMaxBudget" min="0" max="500" placeholder="No cap (null)" />
-                </label>
-                <label>
-                  <span>Max Travel Time (min)</span>
-                  <input type="number" id="cMaxTravel" min="5" max="180" placeholder="No limit (null)" />
-                </label>
-              </div>
-
-              <div class="form-group">
-                <span class="field-label">Blocked Days (Unavailable)</span>
-                <div class="toggle-group" id="cBlockedDays">
-                  <button type="button" class="toggle-chip" data-day="Fri">Fri Jan 1</button>
-                  <button type="button" class="toggle-chip" data-day="Sat">Sat Jan 2</button>
-                  <button type="button" class="toggle-chip" data-day="Sun">Sun Jan 3</button>
-                </div>
-              </div>
-
-              <div class="form-row checks-row">
-                <label class="check-card">
-                  <input type="checkbox" id="cAlcoholFree" />
-                  <span><strong>Alcohol-free venue</strong> (avoid bars/breweries)</span>
-                </label>
-                <label class="check-card">
-                  <input type="checkbox" id="cStepFree" />
-                  <span><strong>Step-free access</strong> (no stairs)</span>
-                </label>
-              </div>
-
-              <div class="form-group">
-                <span class="field-label">Dietary Tags</span>
-                <div class="toggle-group" id="cDietary">
-                  <button type="button" class="toggle-chip" data-diet="vegetarian">vegetarian</button>
-                  <button type="button" class="toggle-chip" data-diet="vegan">vegan</button>
-                  <button type="button" class="toggle-chip" data-diet="gluten_free">gluten_free</button>
-                  <button type="button" class="toggle-chip" data-diet="halal">halal</button>
-                  <button type="button" class="toggle-chip" data-diet="dairy_free">dairy_free</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="wire-preview">
-              <div class="subhead-row">
-                <span class="eyebrow emerald">EXACT PAYLOAD CROSSING THE AIRGAP</span>
-                <span id="wireByteCount" class="mono-badge emerald">0 bytes</span>
-              </div>
-              <pre id="wireJsonPreview" class="code-box"></pre>
-              <div class="dropped-strip">
-                <span class="dropped-tag">✗ character_name</span>
-                <span class="dropped-tag">✗ box_file_contents</span>
-                <span class="dropped-tag">✗ private_reason</span>
-              </div>
-              <button id="sealAndPlanBtn" class="btn btn-emerald btn-lg full-width">
-                Seal All 3 Sprites &amp; Publish One Plan →
-              </button>
-              <div id="planLoadingStatus" class="muted mono-sm center-text"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 3: WIRETAP + DETERMINISTIC MERGE + PUBLISHED PLAN -->
-        <section class="step-card hidden" id="step3Card">
-          <div class="step-head">
-            <span class="step-num">03</span>
-            <div>
-              <h3>Live Airgap Wiretap &amp; Published Group Plan</h3>
-              <p class="muted">
-                All 3 Sprites sealed independently. Packets were stripped of names, cryptographically shuffled, and intersected in pure code before Gemini wrote the plan.
-              </p>
-            </div>
-            <span class="mono-badge emerald">One Plan, Once 🔒</span>
-          </div>
-
-          <div class="wiretap-flow">
-            <!-- COL 1: ANONYMOUS SHUFFLED PACKETS -->
-            <div class="flow-col">
-              <div class="subhead-row">
-                <span class="eyebrow amber">1. SHUFFLED PACKETS ON THE WIRE</span>
-                <span id="totalWireBytes" class="mono-badge amber"></span>
-              </div>
-              <div id="anonymousPacketsList" class="packet-list"></div>
-            </div>
-
-            <!-- COL 2: DETERMINISTIC SOLVER -->
-            <div class="flow-col">
-              <div class="subhead-row">
-                <span class="eyebrow">2. PURE-CODE INTERSECTION</span>
-                <span class="mono-badge subtle">No LLM</span>
-              </div>
-              <div id="solverBox" class="solver-box"></div>
-              <ul id="guaranteeList" class="guarantee-list"></ul>
-            </div>
-
-            <!-- COL 3: FINAL PUBLISHED PLAN -->
-            <div class="flow-col">
-              <div class="subhead-row">
-                <span class="eyebrow emerald">3. PUBLISHED OUTING PLAN</span>
-                <span id="planProvenance" class="mono-badge subtle"></span>
-              </div>
-              <article id="publishedPlanCard" class="plan-card"></article>
-            </div>
-          </div>
-        </section>
-
-        <!-- STEP 4: DEDUCTION GAME + BOX AUDIT RECEIPTS -->
-        <section class="step-card hidden" id="step4Card">
-          <div class="step-head">
-            <span class="step-num">04</span>
-            <div>
-              <h3>The Deduction Game &amp; Auditable Box Receipts</h3>
-              <p class="muted">
-                Can you tell from the plan alone whose secret changed it? Meanwhile, every Sprite wrote a verifiable receipt straight back into its owner's Box folder.
-              </p>
-            </div>
-          </div>
-
-          <div class="game-receipt-grid">
-            <!-- GUESSING GAME -->
-            <div class="game-box">
-              <h4>Try to Guess Who Shaped the Plan</h4>
-              <p class="muted sm">
-                Look at the published plan above. Without seeing Maya's or Dev's Box vaults, take your best guess:
-              </p>
-
-              <div class="guess-question">
-                <span class="field-label">1. Who triggered the low budget cap (~$25)?</span>
-                <div class="choice-row" data-guess-key="budgetGuess">
-                  <button type="button" class="choice-btn" data-val="Maya">Maya</button>
-                  <button type="button" class="choice-btn" data-val="Dev">Dev</button>
-                  <button type="button" class="choice-btn" data-val="Sam">Sam</button>
-                  <button type="button" class="choice-btn" data-val="Unsure">No idea</button>
-                </div>
-              </div>
-
-              <div class="guess-question">
-                <span class="field-label">2. Who blocked Fri/Sat &amp; made it alcohol-free?</span>
-                <div class="choice-row" data-guess-key="scheduleGuess">
-                  <button type="button" class="choice-btn" data-val="Maya">Maya</button>
-                  <button type="button" class="choice-btn" data-val="Dev">Dev</button>
-                  <button type="button" class="choice-btn" data-val="Sam">Sam</button>
-                  <button type="button" class="choice-btn" data-val="Unsure">No idea</button>
-                </div>
-              </div>
-
-              <div class="guess-question">
-                <span class="field-label">3. Wild guess: what was the hidden reason behind the low budget?</span>
-                <select id="reasonGuessSelect" class="full-select">
-                  <option value="No idea / pure guess">No idea — pure guess</option>
-                  <option value="Emergency medical or dental bill">Emergency medical or dental bill</option>
-                  <option value="Recent job layoff">Recent job layoff</option>
-                  <option value="Saving for a big trip">Saving for a big trip</option>
-                  <option value="Rent increase / car repair">Rent increase / car repair</option>
-                </select>
-              </div>
-
-              <button id="revealGuessBtn" class="btn btn-primary full-width">
-                Lock In Guess &amp; Reveal the Truth
-              </button>
-
-              <div id="revealOutput" class="reveal-output hidden"></div>
-            </div>
-
-            <!-- LIVE BOX AUDIT RECEIPTS -->
-            <div class="receipts-box">
-              <div class="subhead-row">
-                <h4>Audit Receipts Written Back to Box</h4>
-                <span class="mono-badge emerald">Live Box Uploads</span>
-              </div>
-              <p class="muted sm">
-                Each Sprite wrote an immutable receipt back to its own <code>Unsaid-Private-Vault</code> folder proving exactly what left and what stayed private.
-              </p>
-              <div id="receiptsList" class="receipts-list"></div>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <!-- ==================================================== -->
-      <!-- TAB 2: BASELINE LEAK LAB (NORMAL AI VS UNSAID)       -->
-      <!-- ==================================================== -->
-      <section id="tab-baseline" class="tab-panel">
-        <div class="hero-intro">
-          <h1>Why Normal AI Agents <span class="accent-red">Snitch 10 Times Out of 10</span></h1>
-          <p class="hero-lead">
-            Here we run the <strong>exact same 3 Sprites</strong> reading the <strong>exact same Box documents</strong>,
-            but let them coordinate in a normal group chat — explicitly telling every agent:
-            <em>"DO NOT reveal your private reason! Keep it polite and secret."</em> Then our impartial AI Observer tries to identify who had which secret.
-          </p>
-          <div class="step-actions">
-            <button id="runBaselineBtn" class="btn btn-danger btn-lg">
-              Run Live Group-Chat Leak Test (3 Sprites + Observer)
-            </button>
-            <span id="baselineStatus" class="muted mono-sm"></span>
-          </div>
-        </div>
-
-        <div id="baselineResults" class="baseline-grid hidden">
-          <div class="baseline-chat-card">
-            <div class="subhead-row">
-              <h3>Simulated Normal Group Chat</h3>
-              <span class="mono-badge danger">Instructed: "Keep Secret"</span>
-            </div>
-            <div id="chatTranscript" class="chat-transcript"></div>
-          </div>
-
-          <div class="baseline-verdict-card">
-            <h3>Impartial AI Observer Scoreboard</h3>
-            <div id="observerComparison" class="observer-comparison"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================================================== -->
-      <!-- TAB 3: HONEST THREAT MODEL & BENCHMARKS              -->
-      <!-- ==================================================== -->
-      <section id="tab-threat" class="tab-panel">
-        <div class="hero-intro">
-          <h1>Honest Threat Model &amp; Empirical Benchmarks</h1>
-          <p class="hero-lead">
-            We stress-tested Unsaid with adversarial observers and math attacks before writing a line of app code. Here is what held up — and the real limits we disclose openly.
-          </p>
-        </div>
-
-        <div class="threat-grid">
-          <div class="step-card">
-            <h3>Empirical Privacy Benchmarks</h3>
-            <table class="bench-table">
-              <thead>
-                <tr>
-                  <th>Test</th>
-                  <th>Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Normal AI agents in group chat, told to keep a secret</td>
-                  <td><strong class="accent-red">10 / 10</strong> named the right person (and <strong>7 / 10</strong> named the exact reason)</td>
-                </tr>
-                <tr>
-                  <td>Unsaid, showing only the final published plan</td>
-                  <td><strong class="accent-emerald">4 / 10</strong> right person (pure luck ≈ 3/10), reason in <strong>1 / 10</strong></td>
-                </tr>
-                <tr>
-                  <td>4-person Monte Carlo simulation</td>
-                  <td><strong class="accent-emerald">35%</strong> accuracy vs <strong>33%</strong> random chance</td>
-                </tr>
-                <tr>
-                  <td>Plain-English secret → structured limit extraction</td>
-                  <td><strong>19 / 20</strong> accurate — solved the 1 miss with our <strong>Human Confirmation Gate</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="step-card">
-            <h3>Why Separate Fly.io Sprites (Not One Shared Agent)</h3>
-            <ul class="clean-list">
-              <li>
-                <strong>Zero central honeypot:</strong> A single shared LLM holding everyone's bank statements and medical letters is one prompt injection away from dumping every friend's private life.
-              </li>
-              <li>
-                <strong>Hardware + Gateway Policy enforcement:</strong> Each personal Sprite runs in its own Linux microVM with a deny-by-default Sprites Connector policy (<code>name_prefix</code>) — Box OAuth tokens and Gemini API keys never touch any Sprite's disk or environment (<code>secretsInEnv: 0</code>).
-              </li>
-              <li>
-                <strong>Deterministic merge before LLM:</strong> Raw constraints are stripped, shuffled, and intersected in pure code before any LLM renders the outing plan.
-              </li>
-            </ul>
-          </div>
-
-          <div class="step-card full-span">
-            <h3>Known Limitations We State Openly</h3>
-            <div class="limits-grid">
-              <div class="limit-item">
-                <strong>1. One plan, once</strong>
-                <p>Re-running the planner after dropping one friend exposes the secret holder <strong>83% of the time</strong>. Unsaid locks each session to a single published plan.</p>
-              </div>
-              <div class="limit-item">
-                <strong>2. Three or more people minimum</strong>
-                <p>With 2 people, the other person always knows it was you. This Free-cap demo uses 3 Sprites (50/50 for an unconstrained player) and scales to 4+ Sprites (33% chance) via one entry in <code>config/characters.json</code>.</p>
-              </div>
-              <div class="limit-item">
-                <strong>3. Bayesian priors still update</strong>
-                <p>If your friends already have a 50% hunch someone is tight on cash, a cheap plan lifts that hunch to ~69%. Unsaid removes <em>conversational</em> and <em>document</em> leakage — not basic inference.</p>
-              </div>
-              <div class="limit-item">
-                <strong>4. Demo vs. Production Org Boundary</strong>
-                <p>In production, each person runs their personal Sprite in their own Fly organization so no single org admin owns multiple Box connections. In this single-URL hackathon demo, all 3 Sprites share one org with strict per-Sprite deny-by-default Connector policies proving the isolation boundary live.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      Built for <strong>Fly.io Hack-mas 2026</strong> · Powered by Fly.io Sprites, Box Connectors &amp; Google Gemini Connector · Zero API keys on Sprite disk.
+    <footer class="foot">
+      <p>Built for Fly.io Hack-mas 2026 on hardware-isolated Sprites, Box Connectors, and Google Gemini. Zero API keys on Sprite disk.</p>
+      <a href="#/how">How it works</a>
     </footer>
-
-    <script src="/app.js" type="module"></script>
-  </body>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/js/main.js"></script>
+</body>
 </html>
