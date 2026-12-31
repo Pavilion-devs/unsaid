@@ -6,7 +6,9 @@ We told normal AI agents to keep a secret in a group chat. They gave away who wa
 
 It's built for friends and relatives planning dinners, weekends, or trips when someone is quietly dealing with an unexpected bill, mandatory holiday shifts, or staying alcohol-free.
 
+- **Live site:** [unsaid-app-coral.vercel.app](https://unsaid-app-coral.vercel.app) (no sign-up needed)
 - **For judges:** [the 2-minute path](JUDGE.md)
+- **Architecture:** [editable Excalidraw diagram](docs/architecture.excalidraw)
 - **Project plan:** [architecture and build notes](plan.md)
 - **Built for:** Fly.io Hack-mas 2026 (Sprites + Box Connectors + Google Gemini Connector)
 
@@ -39,7 +41,7 @@ Putting everyone's bank statements and clinic notes into one shared agent isn't 
 
 ## Try it
 
-Follow the [2-minute judge path](JUDGE.md) to verify live `403` cross-read blocking, Box reads and audit receipts, the deduction game, and the side-by-side leak test.
+**Try it now: [unsaid-app-coral.vercel.app](https://unsaid-app-coral.vercel.app).** Follow the [2-minute judge path](JUDGE.md) to verify live `403` cross-read & anti-delete guardrails, Box reads and audit receipts, the deduction game, and the side-by-side leak test.
 
 Run it locally (Node 20+ and the Fly `sprite` CLI):
 
