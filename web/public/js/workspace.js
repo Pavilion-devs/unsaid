@@ -1,4 +1,4 @@
-import { h, icon, fmtMs, toast } from "./dom.js";
+import { h, add, icon, fmtMs, toast } from "./dom.js";
 import * as router from "./router.js";
 import { state } from "./state.js";
 import { api } from "./api.js";
@@ -699,7 +699,7 @@ export function mount(root) {
   function renderPublishedPlanSheet(page, planRes) {
     const plan = planRes.plan || {};
     const isConflict = planRes.feasible === false || plan.feasible === false;
-    page.append(
+    add(page, [
       h(
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px", fontFamily: "var(--font-ui)", flexWrap: "wrap" } },
@@ -743,13 +743,17 @@ export function mount(root) {
           h("span", { class: "tag tag-ok" }, icon("check"), b)
         )
       )
-    );
+    ]);
   }
 
   function renderReceiptSheet(page, planRes) {
     const myRc = (planRes.receipts || []).find((r) => r.characterId === state.selectedCharId);
     if (!myRc || !myRc.preview) {
-      page.append(h("p", { text: "Receipt is not available for this session." }));
+      const text =
+        state.mode === "replay"
+          ? "This recorded run was played from Sam's seat, so only Sam's receipt can be opened. Each friend's receipt stays in their own Box."
+          : "Receipt is not available for this session.";
+      page.append(h("p", { text }));
       return;
     }
     page.append(
